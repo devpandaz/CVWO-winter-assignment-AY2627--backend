@@ -5,12 +5,13 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/CVWO/sample-go-app/internal/router"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/router"
 )
 
 func main() {
 	r := router.Setup()
-	fmt.Print("Listening on port 8000 at http://localhost:8000!")
 
-	log.Fatalln(http.ListenAndServe(":8000", r))
+	fmt.Println("Listening on port 8000 at http://localhost:8000!")
+
+	log.Fatalln(http.ListenAndServe("localhost:8000", r))
 }

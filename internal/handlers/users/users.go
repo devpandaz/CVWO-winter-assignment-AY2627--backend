@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/CVWO/sample-go-app/internal/api"
-	users "github.com/CVWO/sample-go-app/internal/dataaccess"
-	"github.com/CVWO/sample-go-app/internal/database"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
+	users "github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/users"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 )
 
 const (
@@ -16,7 +16,7 @@ const (
 	SuccessfulListUsersMessage = "Successfully listed users"
 	ErrRetrieveDatabase        = "Failed to retrieve database in %s"
 	ErrRetrieveUsers           = "Failed to retrieve users in %s"
-	ErrEncodeView              = "Failed to retrieve users in %s"
+	ErrEncodeView              = "Failed to encode view in %s"
 )
 
 func HandleList(w http.ResponseWriter, r *http.Request) (*api.Response, error) {

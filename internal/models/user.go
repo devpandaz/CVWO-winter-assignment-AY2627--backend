@@ -1,10 +1,17 @@
 package models
 
-import "fmt"
+import (
+	"fmt"
+
+	"gorm.io/gorm"
+)
 
 type User struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
+	gorm.Model
+	Name     string `json:"name" gorm:"uniqueIndex"`
+	Email    string `json:"email" gorm:"unique"`
+	Password string
+	Posts    []Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 }
 
 func (user *User) Greet() string {
