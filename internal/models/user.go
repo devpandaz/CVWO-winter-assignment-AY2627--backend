@@ -8,10 +8,13 @@ import (
 
 type User struct {
 	gorm.Model
-	Name     string `json:"name" gorm:"uniqueIndex"`
-	Email    string `json:"email" gorm:"unique"`
-	Password string
-	Posts    []Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	Name             string    `json:"name" gorm:"uniqueIndex"`
+	Email            string    `json:"email" gorm:"unique"`
+	Password         string    // hash
+	Posts            []Post    `gorm:"constraint:OnUpdate:CASCADE,OnDelete:;"`
+	Comments         []Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	ModeratingTopics []Topic   `gorm:"many2many:topic_moderators;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	FollowedTopics   []Topic   `gorm:"many2many:topic_followers;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 }
 
 func (user *User) Greet() string {

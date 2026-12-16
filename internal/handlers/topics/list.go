@@ -14,25 +14,9 @@ import (
 const (
 	ListTopics = "topics.HandleList"
 
-	SuccessfulListTopicsMessage = "Successfully listed topics"
-	ErrRetrieveDatabase         = "Failed to retrieve database in %s"
-	ErrRetrieveTopics           = "Failed to retrieve topics in %s"
-	ErrEncodeView               = "Failed to encode view in %s"
+	// SuccessfulListTopicsMessage = "Successfully listed topics"
+	ErrRetrieveTopics = "Failed to retrieve topics in %s"
 )
-
-// TopicResponse is the response payload for the TopicResponse data model.
-type TopicResponse struct {
-	*models.Topic
-}
-
-func NewTopicResponse(topic *models.Topic) *TopicResponse {
-	resp := &TopicResponse{topic}
-
-	return resp
-}
-func (rd *TopicResponse) Render(w http.ResponseWriter, r *http.Request) error {
-	return nil
-}
 
 func NewTopicListResponse(topics []*models.Topic) []render.Renderer {
 	list := []render.Renderer{}

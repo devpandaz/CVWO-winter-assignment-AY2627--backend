@@ -3,11 +3,18 @@ package main
 import (
 	"fmt"
 
+	"log"
+
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
+	"github.com/joho/godotenv"
 )
 
 func main() { // application binary to run database operations, like migrations
+	if err := godotenv.Load(".env"); err != nil {
+		// load environment variables from .env file
+		log.Fatal(err)
+	}
 
 	db, err := database.GetDB()
 	if err != nil {
@@ -17,28 +24,22 @@ func main() { // application binary to run database operations, like migrations
 
 	fmt.Println("Running database migrations, if any...")
 	// run migrations
-	err = db.AutoMigrate(&models.User{}, &models.Topic{}, &models.Post{})
+	models := []any{
+		&models.User{},
+		&models.Topic{},
+		&models.Post{},
+		&models.PostVote{},
+		&models.TopicModerator{},
+		&models.Permission{},
+		&models.Comment{},
+		&models.TopicBannedUser{},
+	}
+
+	err = db.AutoMigrate(models...)
 	if err != nil {
 		fmt.Printf("Failed to run database migrations: %v\n", err)
 		return
 	}
 
-	// techTopic := models.Topic{
-	// 	Name:        "Tech",
-	// 	DisplayName: "Tech display name",
-	// 	Description: "tech description",
-	// }
-	// db.Create(&techTopic)
-	// fmt.Println((techTopic.DisplayName))
-
-	var user models.User
-	result := db.Preload("Posts").First(&user)
-	if result.Error == nil {
-		fmt.Println(user.Name)
-		fmt.Println(user.Posts)
-	}
-	// db.Model(&user).Association("Posts").Append([]models.Post{
-	// 	{Title: "post 1", Body: "post body 1", TopicName: techTopic.Name},
-	// })
-
+	// seed(db)
 }

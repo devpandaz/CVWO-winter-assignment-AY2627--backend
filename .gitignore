@@ -6,3 +6,9 @@
 # Editor
 .idea/*
 .vscode/*
+
+# Todos
+todos
+
+# Misc
+cmd/test
