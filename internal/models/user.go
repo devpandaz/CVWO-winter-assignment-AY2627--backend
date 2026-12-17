@@ -8,7 +8,7 @@ import (
 
 type User struct {
 	gorm.Model
-	Name             string    `json:"name" gorm:"uniqueIndex"`
+	Name             string    `json:"name" gorm:"uniqueIndex"` // username
 	Email            string    `json:"email" gorm:"unique"`
 	Password         string    // hash
 	Posts            []Post    `gorm:"constraint:OnUpdate:CASCADE,OnDelete:;"`

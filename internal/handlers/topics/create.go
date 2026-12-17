@@ -5,9 +5,10 @@ import (
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
-	apiTopics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/topics"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
 	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/go-chi/render"
 )
 
@@ -22,13 +23,13 @@ const (
 func HandleCreate(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(ErrRetrieveDatabase, CreateTopic)))
+		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, CreateTopic)))
 		return
 	}
 
-	payload := &apiTopics.TopicRequest{}
+	payload := &payloads.TopicRequest{}
 	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(fmt.Errorf(ErrInvalidRequest+": %w", CreateTopic, err)))
+		render.Render(w, r, api.ErrInvalidRequest(fmt.Errorf(common.ErrInvalidRequest+": %w", CreateTopic, err)))
 		return
 	}
 

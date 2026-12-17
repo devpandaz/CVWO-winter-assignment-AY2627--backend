@@ -1,4 +1,4 @@
-package topics
+package payloads
 
 import (
 	"errors"
@@ -39,7 +39,8 @@ func (a *TopicRequest) Bind(r *http.Request) error {
 	// ATP, all required fields are present
 
 	// now validate Topic.Name
-	if l := len(a.Topic.Name); l == 0 || len(a.Topic.Name) > 25 {
+	a.Topic.Name = strings.TrimSpace(a.Topic.Name)
+	if l := len(a.Topic.Name); l == 0 || l > 25 {
 		return fmt.Errorf("Topic.Name must have 0 < length <= 25, got %v", l)
 	}
 

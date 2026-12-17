@@ -7,6 +7,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
 	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"github.com/go-chi/render"
 )
@@ -29,7 +30,7 @@ func NewTopicListResponse(topics []*models.Topic) []render.Renderer {
 func HandleList(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(ErrRetrieveDatabase, ListTopics)))
+		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, ListTopics)))
 		return
 	}
 
