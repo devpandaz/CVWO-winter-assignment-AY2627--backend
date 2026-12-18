@@ -9,9 +9,9 @@ import (
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/refresh_tokens"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/utils"
 	"github.com/go-chi/render"
 
@@ -61,9 +61,8 @@ func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var refreshTokenRecord models.RefreshToken
-	result := db.Where("token_hash = ? AND jti = ?", refreshTokenHash, claims.ID).Preload("User").First(&refreshTokenRecord)
-	if result.Error != nil {
+	refreshTokenRecord, err := refresh_tokens.Get(db, refreshTokenHash, &claims.ID)
+	if err != nil {
 		// cant find this refresh token record in db
 		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrRefreshAccessToken+": refresh token not recognised", RefreshAccessToken)))
 		return
@@ -79,7 +78,7 @@ func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = utils.RotateRefreshToken(db, &refreshTokenRecord, w, r)
+	err = utils.RotateRefreshToken(db, refreshTokenRecord, w, r)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

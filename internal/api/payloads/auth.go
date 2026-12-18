@@ -108,12 +108,21 @@ func (rd *SignInResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-// RefreshAccessTokenResponse is the response payload for auth/sign-in
+// RefreshAccessTokenResponse is the response payload for auth/refresh-access-token
 type RefreshAccessTokenResponse struct {
 	StatusText string `json:"status"` // user-level status message
 }
 
 func (rd *RefreshAccessTokenResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	// Pre-processing before a response is marshalled and sent across the wire
+	return nil
+}
+
+// RefreshAccessTokenResponse is the response payload for auth/refresh-access-token
+type SignOutResponse struct {
+}
+
+func (rd *SignOutResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }

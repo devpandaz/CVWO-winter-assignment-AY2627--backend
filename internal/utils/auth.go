@@ -95,7 +95,7 @@ func SetRefreshTokenCookie(w http.ResponseWriter, refreshToken string) {
 		HttpOnly: true,
 		Secure:   GetIsProd(),
 		SameSite: http.SameSiteStrictMode,
-		Path:     "/auth/refresh-access-token",
+		Path:     "/auth",
 		MaxAge:   RefreshTokenTTL,
 	})
 }
@@ -112,13 +112,15 @@ func SaveRefreshToken(db *database.Database, user *models.User, refreshToken str
 
 func RotateRefreshToken(db *database.Database, refreshTokenRecord *models.RefreshToken, w http.ResponseWriter, r *http.Request) error {
 	// revoke old refresh token
+
 	newJTI, err := CreateJTI()
 	if err != nil {
 		return err
 	}
-	result := db.Model(refreshTokenRecord).Updates(map[string]any{"revoked_at": time.Now(), "replaced_by": newJTI})
-	if result.Error != nil {
-		return result.Error
+
+	err = refresh_tokens.Rotate(db, refreshTokenRecord, newJTI)
+	if err != nil {
+		return err
 	}
 
 	// issue new access token and refresh token
