@@ -33,6 +33,7 @@ func main() { // application binary to run database operations, like migrations
 		&models.Permission{},
 		&models.Comment{},
 		&models.TopicBannedUser{},
+		&models.RefreshToken{},
 	}
 
 	err = db.AutoMigrate(models...)

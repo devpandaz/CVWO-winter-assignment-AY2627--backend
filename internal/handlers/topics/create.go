@@ -6,7 +6,7 @@ import (
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
-	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/topics"
+	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/go-chi/render"

@@ -1,10 +1,25 @@
 package routes
 
 import (
+	"log"
+	"os"
+
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/auth"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topics"
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/jwtauth/v5"
+	"github.com/joho/godotenv"
 )
+
+var tokenAuth *jwtauth.JWTAuth
+
+func init() {
+	if err := godotenv.Load(".env"); err != nil {
+		// load environment variables from .env file
+		log.Fatalln(err)
+	}
+	tokenAuth = jwtauth.New("HS256", []byte(os.Getenv("ACCESS_TOKEN_SECRET")), nil)
+}
 
 func SetUpRoutes(r chi.Router) {
 
@@ -13,15 +28,23 @@ func SetUpRoutes(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/sign-up", auth.HandleSignUp)
 			r.Post("/sign-in", auth.HandleSignIn)
-			// r.Post("/sign-in/email", func(w http.ResponseWriter, r *http.Request) {
-
-			// })
-
+			r.Post("/refresh-access-token", auth.HandleRefreshAccessToken)
 		})
 	})
 
 	// Protected routes
 	r.Group(func(r chi.Router) {
+
+		// Seek, verify and validate JWT tokens
+		r.Use(jwtauth.Verifier(tokenAuth))
+
+		// Handle valid / invalid tokens.
+		r.Use(jwtauth.Authenticator(tokenAuth))
+
+		r.Route("/auth", func(r chi.Router) {
+			r.Post("/sign-out", auth.HandleSignOut) // sign-out in protected route right?
+		})
+
 		r.Route("/topics", func(r chi.Router) {
 			r.Get("/", topics.HandleList)
 			r.Post("/new", topics.HandleCreate) // POST /topics/new

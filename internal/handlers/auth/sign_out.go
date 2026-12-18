@@ -6,18 +6,17 @@ import (
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/users"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/users"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/go-chi/render"
 )
 
 const (
-	SignUp        = "auth.HandleSignUp"
-	ErrCreateUser = "Failed to create user in %s"
+	SignOut = "auth.HandleSignOut"
 )
 
-func HandleSignUp(w http.ResponseWriter, r *http.Request) {
+func HandleSignOut(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
 		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, SignUp)))
@@ -37,6 +36,6 @@ func HandleSignUp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, http.StatusCreated)
-	render.Render(w, r, &payloads.SignUpResponse{StatusText: "User created successfully"})
+	render.Render(w, r, &payloads.SignUpResponse{StatusText: "User created successfully."})
 
 }

@@ -1,22 +1,10 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/go-chi/render"
 )
-
-type Payload struct {
-	Meta json.RawMessage `json:"meta,omitempty"`
-	Data json.RawMessage `json:"data,omitempty"`
-}
-
-type Response struct {
-	Payload   Payload  `json:"payload"`
-	Messages  []string `json:"messages"`
-	ErrorCode int      `json:"errorCode"`
-}
 
 // copied from go-chi/_examples
 //
@@ -67,7 +55,7 @@ func ErrRetrieveDatabase(err error) render.Renderer {
 	}
 }
 
-var ErrNotFound = &ErrResponse{HTTPStatusCode: 404, StatusText: "Resource not found."}
+var ErrResourceNotFound = &ErrResponse{HTTPStatusCode: 404, StatusText: "Resource not found."}
 
 func ErrRetrieveResource(err error) render.Renderer {
 	return &ErrResponse{HTTPStatusCode: 500, StatusText: "Error retrieving resource."}
@@ -81,3 +69,14 @@ func ErrCreateResource(err error) render.Renderer {
 		ErrorText:      err.Error(),
 	}
 }
+
+func ErrUnauthorized(err error) render.Renderer {
+	return &ErrResponse{
+		Err:            err,
+		HTTPStatusCode: 401,
+		StatusText:     "Unauthorized",
+		ErrorText:      err.Error(),
+	}
+}
+
+var ErrInternalServer = &ErrResponse{HTTPStatusCode: 500, StatusText: "An internal server error occured. Please try again later."}

@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
-	users "github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/users"
+	users "github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/users"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 )
 

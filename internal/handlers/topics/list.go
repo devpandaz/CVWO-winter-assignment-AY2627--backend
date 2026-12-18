@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
-	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/dataaccess/topics"
+	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
