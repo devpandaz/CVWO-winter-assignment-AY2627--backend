@@ -100,7 +100,8 @@ func (a *SignInRequest) Bind(r *http.Request) error {
 
 // SignInResponse is the response payload for auth/sign-in
 type SignInResponse struct {
-	StatusText string `json:"status"` // user-level status message
+	StatusText  string `json:"status"` // user-level status message
+	AccessToken string `json:"accessToken"`
 }
 
 func (rd *SignInResponse) Render(w http.ResponseWriter, r *http.Request) error {
@@ -110,7 +111,8 @@ func (rd *SignInResponse) Render(w http.ResponseWriter, r *http.Request) error {
 
 // RefreshAccessTokenResponse is the response payload for auth/refresh-access-token
 type RefreshAccessTokenResponse struct {
-	StatusText string `json:"status"` // user-level status message
+	StatusText     string `json:"status"` // user-level status message
+	NewAccessToken string `json:"newAccessToken"`
 }
 
 func (rd *RefreshAccessTokenResponse) Render(w http.ResponseWriter, r *http.Request) error {

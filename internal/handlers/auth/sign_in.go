@@ -46,8 +46,6 @@ func HandleSignIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	utils.SetAccessTokenCookie(w, accessToken)
-
 	jti, err := utils.CreateJTI()
 	if err != nil {
 		slog.Error(fmt.Errorf("failed to generate JTI for refresh token: %w", err).Error())
@@ -72,5 +70,5 @@ func HandleSignIn(w http.ResponseWriter, r *http.Request) {
 	utils.SetRefreshTokenCookie(w, refreshToken)
 
 	render.Status(r, http.StatusOK)
-	render.Render(w, r, &payloads.SignInResponse{StatusText: "Signed in successfully."})
+	render.Render(w, r, &payloads.SignInResponse{StatusText: "Signed in successfully.", AccessToken: accessToken})
 }

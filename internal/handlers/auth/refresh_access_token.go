@@ -78,7 +78,7 @@ func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = utils.RotateRefreshToken(db, refreshTokenRecord, w, r)
+	newAccessToken, err := utils.RotateRefreshToken(db, refreshTokenRecord, w, r)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)
@@ -86,5 +86,5 @@ func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, http.StatusOK)
-	render.Render(w, r, &payloads.RefreshAccessTokenResponse{StatusText: "Access token refreshed successfully."})
+	render.Render(w, r, &payloads.RefreshAccessTokenResponse{StatusText: "Access token refreshed successfully.", NewAccessToken: newAccessToken})
 }

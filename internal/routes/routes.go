@@ -28,7 +28,7 @@ func SetUpRoutes(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/sign-up", auth.HandleSignUp)
 			r.Post("/sign-in", auth.HandleSignIn)
-			r.Post("/refresh-access-token", auth.HandleRefreshAccessToken)
+			r.Get("/refresh-access-token", auth.HandleRefreshAccessToken)
 			r.Post("/sign-out", auth.HandleSignOut)
 		})
 	})

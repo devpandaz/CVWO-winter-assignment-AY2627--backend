@@ -66,17 +66,6 @@ func HandleSignOut(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1, // MaxAge < 0 means delete cookie now
 	})
 
-	// clear access_token cookie, if any
-	http.SetCookie(w, &http.Cookie{
-		Name:     "jwt", // as required by https://github.com/go-chi/jwtauth
-		Value:    "",
-		HttpOnly: true,
-		Secure:   utils.GetIsProd(),
-		SameSite: http.SameSiteStrictMode,
-		Path:     "/",
-		MaxAge:   -1, // MaxAge < 0 means delete cookie now
-	})
-
 	render.Status(r, http.StatusNoContent)
 	render.Render(w, r, &payloads.SignOutResponse{})
 }

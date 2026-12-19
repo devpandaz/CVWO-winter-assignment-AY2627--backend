@@ -74,19 +74,6 @@ func CreateRefreshToken(user *models.User, jti string) (string, error) {
 	return ss, err
 }
 
-func SetAccessTokenCookie(w http.ResponseWriter, accessToken string) {
-	// store access token in cookie
-	http.SetCookie(w, &http.Cookie{
-		Name:     "jwt", // as required by https://github.com/go-chi/jwtauth
-		Value:    accessToken,
-		HttpOnly: true,
-		Secure:   GetIsProd(),
-		SameSite: http.SameSiteStrictMode,
-		Path:     "/",
-		MaxAge:   AccessTokenTTL,
-	})
-}
-
 func SetRefreshTokenCookie(w http.ResponseWriter, refreshToken string) {
 	// store refresh token in cookie
 	http.SetCookie(w, &http.Cookie{
@@ -94,7 +81,7 @@ func SetRefreshTokenCookie(w http.ResponseWriter, refreshToken string) {
 		Value:    refreshToken,
 		HttpOnly: true,
 		Secure:   GetIsProd(),
-		SameSite: http.SameSiteStrictMode,
+		SameSite: http.SameSiteNoneMode, // it's ok, refresh_token stored as a cookie is secure (jwt as a cookie is not), https://mannharleen.github.io/2020-04-10-handling-jwt-securely-part-2/
 		Path:     "/auth",
 		MaxAge:   RefreshTokenTTL,
 	})
@@ -110,35 +97,34 @@ func SaveRefreshToken(db *database.Database, user *models.User, refreshToken str
 	return err
 }
 
-func RotateRefreshToken(db *database.Database, refreshTokenRecord *models.RefreshToken, w http.ResponseWriter, r *http.Request) error {
+func RotateRefreshToken(db *database.Database, refreshTokenRecord *models.RefreshToken, w http.ResponseWriter, r *http.Request) (string, error) {
 	// revoke old refresh token
 
 	newJTI, err := CreateJTI()
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	err = refresh_tokens.Rotate(db, refreshTokenRecord, newJTI)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	// issue new access token and refresh token
 	newAccessToken, err := CreateAccessToken(&refreshTokenRecord.User)
 	if err != nil {
-		return err
+		return "", err
 	}
 	newRefreshToken, err := CreateRefreshToken(&refreshTokenRecord.User, newJTI)
 	if err != nil {
-		return err
+		return "", err
 	}
 	err = SaveRefreshToken(db, &refreshTokenRecord.User, newRefreshToken, newJTI, middleware.GetClientIP(r.Context()), r.UserAgent())
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	SetRefreshTokenCookie(w, newRefreshToken)
-	SetAccessTokenCookie(w, newAccessToken)
 
-	return nil
+	return newAccessToken, nil
 }
