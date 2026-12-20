@@ -16,7 +16,7 @@ func Create(db *database.Database, payload *payloads.SignUpRequest) error {
 	result := db.Where("name = ? OR email = ?", payload.Username, payload.Email).First(&user)
 	if result.Error == nil {
 		// found user with existing username or email
-		return fmt.Errorf("username or email already in use")
+		return fmt.Errorf("Username or Email already in use")
 	}
 
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(payload.Password), 10)

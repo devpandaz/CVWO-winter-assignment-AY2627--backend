@@ -23,13 +23,14 @@ const (
 func HandleSignIn(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, SignIn)))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, SignIn))
+		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
 	payload := &payloads.SignInRequest{}
 	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(fmt.Errorf(common.ErrInvalidRequest+": %w", SignIn, err)))
+		render.Render(w, r, api.ErrInvalidRequest(SignIn, fmt.Errorf("%w", err)))
 		return
 	}
 

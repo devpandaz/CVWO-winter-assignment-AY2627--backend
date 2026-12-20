@@ -2,6 +2,7 @@ package auth
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
@@ -20,19 +21,20 @@ const (
 func HandleSignUp(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, SignUp)))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, SignIn))
+		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
 	payload := &payloads.SignUpRequest{}
 	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(fmt.Errorf(common.ErrInvalidRequest+": %w", SignUp, err)))
+		render.Render(w, r, api.ErrInvalidRequest(SignUp, fmt.Errorf("%w", err)))
 		return
 	}
 
 	err := users.Create(db, payload)
 	if err != nil {
-		render.Render(w, r, api.ErrCreateResource(fmt.Errorf(ErrCreateUser+": %w", SignUp, err)))
+		render.Render(w, r, api.ErrCreateResource(SignUp, fmt.Errorf("%w", err)))
 		return
 	}
 

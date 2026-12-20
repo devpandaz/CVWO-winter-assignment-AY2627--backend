@@ -17,7 +17,7 @@ import (
 
 func validateUsername(username string) error {
 	if l := len(username); l < 3 || l > 20 {
-		return fmt.Errorf("username must have 3 <= length <= 20, got %v", l)
+		return fmt.Errorf("Username must have length 3 - 20 (inclusive), got %v", l)
 	}
 	if matched, err := regexp.Match("^[a-zA-Z0-9_-]+$", []byte(username)); !matched || err != nil {
 		return errors.New("Topic.Name: Only letters, numbers, hyphens and underscore are allowed")
@@ -27,7 +27,7 @@ func validateUsername(username string) error {
 
 func validatePassword(password string) error {
 	if l := len(password); l < 8 || l > 72 {
-		return fmt.Errorf("password must have 8 <= length <= 72, got %v", l)
+		return fmt.Errorf("Password must have length 8 - 72 (inclusive), got %v", l)
 	}
 	return nil
 }

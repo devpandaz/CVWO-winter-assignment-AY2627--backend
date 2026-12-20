@@ -2,6 +2,7 @@ package topics
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
@@ -30,7 +31,8 @@ func NewTopicListResponse(topics []*models.Topic) []render.Renderer {
 func HandleList(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, ListTopics)))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, ListTopics))
+		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 

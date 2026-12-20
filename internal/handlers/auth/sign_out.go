@@ -27,7 +27,8 @@ func HandleSignOut(w http.ResponseWriter, r *http.Request) {
 
 		db, ok := r.Context().Value("DB").(*database.Database)
 		if !ok {
-			render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, SignUp)))
+			slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, SignOut))
+			render.Render(w, r, api.ErrInternalServer)
 			return
 		}
 
@@ -60,9 +61,9 @@ func HandleSignOut(w http.ResponseWriter, r *http.Request) {
 		Name:     "refresh_token",
 		Value:    "",
 		HttpOnly: true,
-		Secure:   utils.GetIsProd(),
-		SameSite: http.SameSiteStrictMode,
-		Path:     "/auth",
+		Secure:   true,
+		SameSite: http.SameSiteNoneMode,
+		Path:     "/auth/refresh-access-token",
 		MaxAge:   -1, // MaxAge < 0 means delete cookie now
 	})
 

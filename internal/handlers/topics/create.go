@@ -2,6 +2,7 @@ package topics
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api"
@@ -23,19 +24,20 @@ const (
 func HandleCreate(w http.ResponseWriter, r *http.Request) {
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, CreateTopic)))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, CreateTopic))
+		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
 	payload := &payloads.TopicRequest{}
 	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(fmt.Errorf(common.ErrInvalidRequest+": %w", CreateTopic, err)))
+		render.Render(w, r, api.ErrInvalidRequest(CreateTopic, fmt.Errorf("%w", err)))
 		return
 	}
 
 	topic, err := topics.Create(db, payload.Topic)
 	if err != nil {
-		render.Render(w, r, api.ErrCreateResource(fmt.Errorf(ErrCreateTopic+": %w", CreateTopic, err)))
+		render.Render(w, r, api.ErrCreateResource(CreateTopic, fmt.Errorf("%w", err)))
 		return
 	}
 

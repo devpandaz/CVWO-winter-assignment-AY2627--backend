@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/go-chi/render"
@@ -27,11 +28,11 @@ func (e *ErrResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-func ErrInvalidRequest(err error) render.Renderer {
+func ErrInvalidRequest(location string, err error) render.Renderer {
 	return &ErrResponse{
 		Err:            err,
 		HTTPStatusCode: 400,
-		StatusText:     "Invalid request.",
+		StatusText:     fmt.Sprintf("Invalid request in %s", location),
 		ErrorText:      err.Error(),
 	}
 }
@@ -46,26 +47,17 @@ func ErrRender(err error) render.Renderer {
 
 var ErrConnectDatabase = &ErrResponse{HTTPStatusCode: 500, StatusText: "Error connecting to database"}
 
-func ErrRetrieveDatabase(err error) render.Renderer {
-	return &ErrResponse{
-		Err:            err,
-		HTTPStatusCode: 500,
-		StatusText:     "Error retrieving database.",
-		ErrorText:      err.Error(),
-	}
-}
-
 var ErrResourceNotFound = &ErrResponse{HTTPStatusCode: 404, StatusText: "Resource not found."}
 
 func ErrRetrieveResource(err error) render.Renderer {
 	return &ErrResponse{HTTPStatusCode: 500, StatusText: "Error retrieving resource."}
 }
 
-func ErrCreateResource(err error) render.Renderer {
+func ErrCreateResource(location string, err error) render.Renderer {
 	return &ErrResponse{
 		Err:            err,
 		HTTPStatusCode: 500,
-		StatusText:     "Error creating resource.",
+		StatusText:     fmt.Sprintf("Error creating resource in %s", location),
 		ErrorText:      err.Error(),
 	}
 }

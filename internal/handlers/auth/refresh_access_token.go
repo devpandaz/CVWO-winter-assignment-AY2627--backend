@@ -25,10 +25,14 @@ const (
 )
 
 func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
+	// fmt.Println("cookies received")
+	// for _, c := range r.Cookies() {
+	// 	fmt.Println(c.Name, ": ", c.Value)
+	// }
 
 	refreshTokenCookie, err := r.Cookie("refresh_token")
 	if err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(fmt.Errorf(common.ErrInvalidRequest+": no refresh_token cookie provided", RefreshAccessToken)))
+		render.Render(w, r, api.ErrInvalidRequest(RefreshAccessToken, fmt.Errorf("no refresh_token cookie provided")))
 		return
 	}
 
@@ -50,7 +54,8 @@ func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		render.Render(w, r, api.ErrRetrieveDatabase(fmt.Errorf(common.ErrRetrieveDatabase, SignIn)))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, RefreshAccessToken))
+		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
