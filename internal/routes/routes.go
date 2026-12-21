@@ -6,6 +6,7 @@ import (
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/auth"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topics"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/users"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/jwtauth/v5"
 	"github.com/joho/godotenv"
@@ -48,11 +49,18 @@ func SetUpRoutes(r chi.Router) {
 
 			// r.Get("/search", SearchTopics) // GET /topics/search
 
-			// r.Route("/{TopicName}", func(r chi.Router) {
+			// r.Route("/{topicName}", func(r chi.Router) {
 			// 	r.Use(TopicCtx)            // Load the *Topic on the request context
 			// 	r.Get("/", GetTopic)       // GET /topics/123
 			// 	r.Put("/", UpdateTopic)    // PUT /topics/123
 			// 	r.Delete("/", DeleteTopic) // DELETE /topics/123
+		})
+
+		r.Route("/user", func(r chi.Router) {
+			r.Route("/{userName}", func(r chi.Router) {
+				r.Use(UserCtx)              // Load the *User on the request context
+				r.Get("/", users.HandleGet) // GET /user/:username
+			})
 		})
 	})
 }

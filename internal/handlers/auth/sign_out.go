@@ -52,8 +52,6 @@ func HandleSignOut(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-	} else {
-		fmt.Println("here?", err)
 	}
 
 	// clear refresh_token cookie, if any
@@ -63,7 +61,7 @@ func HandleSignOut(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 		Secure:   true,
 		SameSite: http.SameSiteNoneMode,
-		Path:     "/auth/refresh-access-token",
+		Path:     "/auth",
 		MaxAge:   -1, // MaxAge < 0 means delete cookie now
 	})
 

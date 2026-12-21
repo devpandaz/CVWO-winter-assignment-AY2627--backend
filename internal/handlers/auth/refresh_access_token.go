@@ -91,5 +91,5 @@ func HandleRefreshAccessToken(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, http.StatusOK)
-	render.Render(w, r, &payloads.RefreshAccessTokenResponse{StatusText: "Access token refreshed successfully.", NewAccessToken: newAccessToken})
+	render.Render(w, r, &payloads.RefreshAccessTokenResponse{StatusText: "Access token refreshed successfully.", Username: refreshTokenRecord.User.Name, NewAccessToken: newAccessToken})
 }

@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	AccessTokenTTL  = 0.5 * 60         // TTL of jwt = 15 minutes
+	AccessTokenTTL  = 15 * 60          // TTL of jwt = 15 minutes
 	RefreshTokenTTL = 7 * 24 * 60 * 60 // TTL of refresh token (to refresh jwt) = 7 days
 )
 
@@ -76,14 +76,13 @@ func CreateRefreshToken(user *models.User, jti string) (string, error) {
 
 func SetRefreshTokenCookie(w http.ResponseWriter, refreshToken string) {
 	// store refresh token in cookie
-	// w.Header().Add("Access-Control-Allow-Headers", "*")
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refresh_token",
 		Value:    refreshToken,
 		HttpOnly: true,
 		Secure:   true,
 		SameSite: http.SameSiteNoneMode, // it's ok, refresh_token stored as a cookie is secure (jwt as a cookie is not), https://mannharleen.github.io/2020-04-10-handling-jwt-securely-part-2/
-		Path:     "/auth/refresh-access-token",
+		Path:     "/auth",
 		MaxAge:   RefreshTokenTTL,
 	})
 }

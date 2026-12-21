@@ -1,27 +1,33 @@
 package users
 
 import (
-	"fmt"
+	"strings"
 
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
-
-	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
-func Get(db *database.Database, payload *payloads.SignInRequest) (*models.User, error) {
-	var user models.User
-	result := db.Where("name = ?", payload.Username).First(&user)
-	if result.Error != nil {
-		// cant find user with this username
-		return nil, fmt.Errorf("Invalid credentials")
+func GetByUsername(db *database.Database, username string, currentUserID uint) (*models.User, error) {
+	// currentUserID is to determine if requestedUser is current user itself,
+	// or current user is requesting public profile of other user
+
+	var requestedUser models.User
+	var res *gorm.DB
+	res = db.Where("LOWER(name) = ?", strings.ToLower(username)).Select("id").First(&requestedUser)
+	if res.Error != nil {
+		return nil, res.Error
 	}
 
-	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(payload.Password))
-	if err != nil {
-		return nil, fmt.Errorf("Invalid credentials")
+	if requestedUser.ID == currentUserID {
+		// current user is requesting own profile, include everything (for now)
+		// hide password, preload everything (for now)
+		res = db.Omit("Password").Preload("Posts").Preload("Comments").Preload("ModeratingTopics").Preload("FollowedTopics").First(&requestedUser, currentUserID)
+	} else {
+		// current user is requesting public profile of other user, include username, posts, and comments only
+		// only name, post and comments
+		res = db.Select("Name").Preload("Posts").Preload("Comments").First(&requestedUser, requestedUser.ID)
 	}
 
-	return &user, nil
+	return &requestedUser, res.Error
 }
