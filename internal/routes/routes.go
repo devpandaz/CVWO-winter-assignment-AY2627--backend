@@ -62,5 +62,7 @@ func SetUpRoutes(r chi.Router) {
 				r.Get("/", users.HandleGet) // GET /user/:username
 			})
 		})
+
+		r.Post("/auth/change-password", auth.HandleChangePassword)
 	})
 }

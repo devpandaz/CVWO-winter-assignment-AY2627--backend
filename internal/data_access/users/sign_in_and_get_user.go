@@ -13,7 +13,7 @@ import (
 
 func SignInAndGetUser(db *database.Database, payload *payloads.SignInRequest) (*models.User, error) {
 	var user models.User
-	// username is case-insensitive
+	// username is case-INsensitive for uniqueness
 	result := db.Where("LOWER(name) = ?", strings.ToLower(payload.Username)).First(&user)
 	if result.Error != nil {
 		// cant find user with this username

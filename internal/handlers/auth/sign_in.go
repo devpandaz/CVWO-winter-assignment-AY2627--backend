@@ -36,7 +36,7 @@ func HandleSignIn(w http.ResponseWriter, r *http.Request) {
 
 	user, err := users.SignInAndGetUser(db, payload)
 	if err != nil {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrGetUser+": %w", SignIn, err)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf("%w", err)))
 		return
 	}
 
@@ -71,5 +71,5 @@ func HandleSignIn(w http.ResponseWriter, r *http.Request) {
 	utils.SetRefreshTokenCookie(w, refreshToken)
 
 	render.Status(r, http.StatusOK)
-	render.Render(w, r, &payloads.SignInResponse{StatusText: "Signed in successfully.", Username: payload.Username, AccessToken: accessToken})
+	render.Render(w, r, &payloads.SignInResponse{StatusText: "Signed in successfully.", Username: user.Name, AccessToken: accessToken})
 }

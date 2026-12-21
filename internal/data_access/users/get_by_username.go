@@ -14,6 +14,7 @@ func GetByUsername(db *database.Database, username string, currentUserID uint) (
 
 	var requestedUser models.User
 	var res *gorm.DB
+	// username is case-INsensitive for uniqueness
 	res = db.Where("LOWER(name) = ?", strings.ToLower(username)).Select("id").First(&requestedUser)
 	if res.Error != nil {
 		return nil, res.Error

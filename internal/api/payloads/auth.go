@@ -130,3 +130,44 @@ func (rd *SignOutResponse) Render(w http.ResponseWriter, r *http.Request) error 
 	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }
+
+// ChangePasswordRequest is the request payload for auth/change-password
+type ChangePasswordRequest struct {
+	OldPassword      string `json:"oldPassword"`
+	NewPassword      string `json:"newPassword"`
+	NewPasswordAgain string `json:"newPasswordAgain"`
+}
+
+func (a *ChangePasswordRequest) Bind(r *http.Request) error {
+
+	// now validate password
+	err := validatePassword(a.OldPassword)
+	if err != nil {
+		return fmt.Errorf("Old %w", err)
+	}
+	err = validatePassword(a.NewPassword)
+	if err != nil {
+		return fmt.Errorf("New %w", err)
+	}
+	err = validatePassword(a.NewPasswordAgain)
+	if err != nil {
+		return fmt.Errorf("New (again) %w", err)
+	}
+	if a.NewPassword != a.NewPasswordAgain {
+		return fmt.Errorf("New passwords do not match")
+	}
+	if a.NewPassword == a.OldPassword {
+		return fmt.Errorf("New password cannot be same as old password")
+	}
+
+	return nil
+}
+
+// ChangePasswordResponse is the response payload for auth/change-password
+type ChangePasswordResponse struct {
+}
+
+func (rd *ChangePasswordResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	// Pre-processing before a response is marshalled and sent across the wire
+	return nil
+}

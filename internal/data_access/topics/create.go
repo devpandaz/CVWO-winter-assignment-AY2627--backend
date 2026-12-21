@@ -22,7 +22,7 @@ func Create(db *database.Database, topic *models.Topic) (*models.Topic, error) {
 
 		result = tx.Create(&models.TopicModerator{
 			TopicName:   topic.Name,
-			UserID:      1, // TODO: change this after implementing auth, now just placeholder
+			UserID:      2, // TODO: change this after implementing auth, now just placeholder
 			Permissions: []models.Permission{everythingPermission},
 		})
 		if result.Error != nil {
