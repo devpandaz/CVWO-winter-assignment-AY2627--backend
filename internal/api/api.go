@@ -49,9 +49,7 @@ var ErrConnectDatabase = &ErrResponse{HTTPStatusCode: 500, StatusText: "Error co
 
 var ErrResourceNotFound = &ErrResponse{HTTPStatusCode: 404, StatusText: "Resource not found."}
 
-func ErrRetrieveResource(err error) render.Renderer {
-	return &ErrResponse{HTTPStatusCode: 500, StatusText: "Error retrieving resource."}
-}
+var ErrRetrieveResource = &ErrResponse{HTTPStatusCode: 500, StatusText: "Error retrieving resource."}
 
 func ErrCreateResource(location string, err error) render.Renderer {
 	return &ErrResponse{

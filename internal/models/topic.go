@@ -2,8 +2,6 @@ package models
 
 import (
 	"time"
-
-	"gorm.io/gorm"
 )
 
 type Topic struct {
@@ -12,35 +10,41 @@ type Topic struct {
 	DisplayName string `json:"displayName"`
 	Description string `json:"description"`
 
-	CreatedAt time.Time      `json:"createdAt"`
-	UpdatedAt time.Time      `json:"updatedAt"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"deletedAt"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 
 	Moderators []User `gorm:"many2many:topic_moderators;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"moderators"`
 
-	Posts       []Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"posts"`
-	Followers   []User `gorm:"many2many:topic_followers;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"followers"`
+	Posts []Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"posts"`
+
+	Followers []User `gorm:"many2many:topic_followers;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"followers"`
+
 	BannedUsers []User `gorm:"many2many:topic__banned_users;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"bannedUsers"`
 }
 
 type TopicFollower struct {
 	TopicName string `gorm:"primaryKey"`
-	UserID    int    `gorm:"primaryKey"`
+	UserID    uint   `gorm:"primaryKey"`
 
-	CreatedAt time.Time      `json:"createdAt"`
-	UpdatedAt time.Time      `json:"updatedAt"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"deletedAt"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 type TopicBannedUser struct {
 	TopicName string `gorm:"primaryKey"`
-	UserID    int    `gorm:"primaryKey"`
+	UserID    uint   `gorm:"primaryKey"`
 
-	CreatedAt time.Time      `json:"createdAt"`
-	UpdatedAt time.Time      `json:"updatedAt"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"deletedAt"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 func (TopicBannedUser) TableName() string {
 	return "topic__banned_users"
+}
+
+// includes computed fields beside Topic model fields
+type RetrievedTopic struct {
+	*Topic
+	FollowedByCurrentUser    bool          `json:"followedByCurrentUser"`
+	ModerationsByCurrentUser *[]Permission `json:"moderationsByCurrentUser"`
 }

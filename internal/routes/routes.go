@@ -49,11 +49,17 @@ func SetUpRoutes(r chi.Router) {
 
 			// r.Get("/search", SearchTopics) // GET /topics/search
 
-			// r.Route("/{topicName}", func(r chi.Router) {
-			// 	r.Use(TopicCtx)            // Load the *Topic on the request context
-			// 	r.Get("/", GetTopic)       // GET /topics/123
-			// 	r.Put("/", UpdateTopic)    // PUT /topics/123
-			// 	r.Delete("/", DeleteTopic) // DELETE /topics/123
+			r.Route("/{topicName}", func(r chi.Router) {
+				r.Use(TopicCtx)                                     // Load the *Topic on the request context
+				r.Get("/", topics.HandleGet)                        // GET /topics/123
+				r.Post("/toggle-follow", topics.HandleToggleFollow) // GET /topics/123
+				r.Route("/moderators", func(r chi.Router) {
+					r.Get("/", topics.HandleGetModerators)          // GET /topics/123
+					r.Post("/delete", topics.HandleDeleteModerator) // GET /topics/123
+				})
+				// r.Put("/", UpdateTopic)    // PUT /topics/123
+				// r.Delete("/", DeleteTopic) // DELETE /topics/123
+			})
 		})
 
 		r.Route("/user", func(r chi.Router) {

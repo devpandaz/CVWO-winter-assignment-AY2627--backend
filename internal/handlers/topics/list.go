@@ -10,6 +10,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
+	"github.com/go-chi/jwtauth/v5"
 	"github.com/go-chi/render"
 )
 
@@ -20,7 +21,7 @@ const (
 	ErrRetrieveTopics = "Failed to retrieve topics in %s"
 )
 
-func NewTopicListResponse(topics []*models.Topic) []render.Renderer {
+func NewTopicListResponse(topics []*models.RetrievedTopic) []render.Renderer {
 	list := []render.Renderer{}
 	for _, topic := range topics {
 		list = append(list, NewTopicResponse(topic))
@@ -36,9 +37,14 @@ func HandleList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	topics, err := topics.List(db)
+	_, claims, _ := jwtauth.FromContext(r.Context())
+	currentUserID := uint(claims["uid"].(float64))
+
+	// pass currentUserID in to list only topics from which user is not banned
+	topics, err := topics.List(db, currentUserID)
 	if err != nil {
-		render.Render(w, r, api.ErrRetrieveResource(fmt.Errorf(ErrRetrieveTopics+": %w", ListTopics, err)))
+		slog.Error(fmt.Sprintf(ErrRetrieveTopics+"%s", ListTopics, err.Error()))
+		render.Render(w, r, api.ErrRetrieveResource)
 		return
 	}
 	if err := render.RenderList(w, r, NewTopicListResponse(topics)); err != nil {

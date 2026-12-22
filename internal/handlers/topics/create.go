@@ -10,6 +10,8 @@ import (
 	topics "github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
+	"github.com/go-chi/jwtauth/v5"
 	"github.com/go-chi/render"
 )
 
@@ -35,13 +37,16 @@ func HandleCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	topic, err := topics.Create(db, payload.Topic)
+	_, claims, _ := jwtauth.FromContext(r.Context())
+	currentUserID := uint(claims["uid"].(float64))
+
+	topic, err := topics.Create(db, payload.Topic, currentUserID)
 	if err != nil {
 		render.Render(w, r, api.ErrCreateResource(CreateTopic, fmt.Errorf("%w", err)))
 		return
 	}
 
 	render.Status(r, http.StatusCreated)
-	render.Render(w, r, NewTopicResponse(topic))
+	render.Render(w, r, NewTopicResponse(&models.RetrievedTopic{Topic: topic}))
 
 }

@@ -25,7 +25,7 @@ func seed(db *database.Database) {
 		}
 		tx.Create(&techTopic)
 
-		hash, _ := bcrypt.GenerateFromPassword([]byte("123"), 10)
+		hash, _ := bcrypt.GenerateFromPassword([]byte("12345678"), 10)
 		user := models.User{
 			Name:     "Jack",
 			Email:    "superjackxh@gmail.com",

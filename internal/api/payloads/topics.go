@@ -65,10 +65,20 @@ func (a *TopicRequest) Bind(r *http.Request) error {
 
 // TopicResponse is the response payload for the Topic data model.
 type TopicResponse struct {
-	*models.Topic
+	*models.RetrievedTopic
 }
 
 func (rd *TopicResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	// Pre-processing before a response is marshalled and sent across the wire
+
+	return nil
+}
+
+// ToggleFollowTopicResponse is the response payload for /topics/{topicName}/follow
+type ToggleFollowTopicResponse struct {
+}
+
+func (rd *ToggleFollowTopicResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }
