@@ -47,7 +47,7 @@ func HandleGetModerators(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !(len(*requestedTopic.ModerationsByCurrentUser) == 1 && (*requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrRetrieveModerators+": user does not have 'Everything' permission, cannot manage moderators", GetModerators)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrRetrieveModerators+": user does not have 'Everything' permission, cannot have access to moderators", GetModerators)))
 		return
 	}
 

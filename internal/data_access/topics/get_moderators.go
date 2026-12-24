@@ -27,10 +27,9 @@ func GetModerators(db *database.Database, topic *models.RetrievedTopic) ([]*mode
 	return retrievedTopicModerators, nil
 }
 
-func GetModeratorsCount(db *database.Database, topic *models.RetrievedTopic) (int64, error) {
-	var count int64
+func FindOneEverythingModeratorThatIsNotDeletedOrEdited(db *database.Database, topic *models.RetrievedTopic, deletedModeratorUID uint) error {
+	var record models.TopicModerator_Permission
 
-	// Counting users with specific names
-	res := db.Model(&models.TopicModerator{}).Where("topic_name = ?", topic.Name).Count(&count)
-	return count, res.Error
+	res := db.Where("topic_moderator_topic_name = ? AND permission_id = ? AND topic_moderator_user_id <> ?", topic.Name, 1, deletedModeratorUID).First(&record)
+	return res.Error
 }

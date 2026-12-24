@@ -1,6 +1,7 @@
 package payloads
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
@@ -30,10 +31,76 @@ func (a *DeleteModeratorRequest) Bind(r *http.Request) error {
 	return nil
 }
 
-type DeleteModeratorResponse struct {
+type EditModeratorRequest struct {
+	UID            uint            `json:"uid"`
+	CheckboxStates map[string]bool `json:"checkboxStates"`
 }
 
-func (rd *DeleteModeratorResponse) Render(w http.ResponseWriter, r *http.Request) error {
+func (a *EditModeratorRequest) Bind(r *http.Request) error {
+	hasAtLeastOnePermission := false
+	for _, checked := range a.CheckboxStates {
+		if checked {
+			hasAtLeastOnePermission = true
+			break
+		}
+	}
+	if !hasAtLeastOnePermission {
+		return fmt.Errorf("Must specify at least one permission")
+	}
+
+	for permissionName, checked := range a.CheckboxStates {
+		if checked && permissionName == "Everything" {
+			// only need to save "Everything" to db, set everything else to false so they wont be saved to db
+			for permissionName := range a.CheckboxStates {
+				if permissionName != "Everything" {
+					a.CheckboxStates[permissionName] = false
+				}
+			}
+			break
+		}
+	}
+
+	return nil
+}
+
+type AddModeratorRequest struct {
+	Username       string          `json:"username"`
+	CheckboxStates map[string]bool `json:"checkboxStates"`
+}
+
+func (a *AddModeratorRequest) Bind(r *http.Request) error {
+	hasAtLeastOnePermission := false
+	for _, checked := range a.CheckboxStates {
+		if checked {
+			hasAtLeastOnePermission = true
+			break
+		}
+	}
+	if !hasAtLeastOnePermission {
+		return fmt.Errorf("Must specify at least one permission")
+	}
+
+	for permissionName, checked := range a.CheckboxStates {
+		if checked && permissionName == "Everything" {
+			// only need to save "Everything" to db, set everything else to false so they wont be saved to db
+			for permissionName := range a.CheckboxStates {
+				if permissionName != "Everything" {
+					a.CheckboxStates[permissionName] = false
+				}
+			}
+			break
+		}
+	}
+
+	return nil
+}
+
+type AddModeratorResponse struct {
+	Username    string              `json:"username"`
+	Permissions []models.Permission `json:"permissions"`
+}
+
+func (rd *AddModeratorResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }

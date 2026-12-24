@@ -25,21 +25,44 @@ func seed(db *database.Database) {
 		}
 		tx.Create(&techTopic)
 
+		sportTopic := models.Topic{
+			Name:        "spoRT",
+			DisplayName: "sport display name",
+			Description: "sport description",
+		}
+		tx.Create(&sportTopic)
+
 		hash, _ := bcrypt.GenerateFromPassword([]byte("12345678"), 10)
-		user := models.User{
+		user1 := models.User{
 			Name:     "Jack",
 			Email:    "superjackxh@gmail.com",
 			Password: string(hash),
 		}
-		tx.Create(&user)
+		tx.Create(&user1)
+		user2 := models.User{
+			Name:     "thoMAS",
+			Email:    "thomas@gmail.com",
+			Password: string(hash),
+		}
+		tx.Create(&user2)
 
 		tx.Create(&models.TopicModerator{
-			TopicName:   "Tech",
-			UserID:      1,
+			TopicName:   techTopic.Name,
+			UserID:      user1.ID,
+			Permissions: []models.Permission{{ID: 1}},
+		})
+		tx.Create(&models.TopicModerator{
+			TopicName:   techTopic.Name,
+			UserID:      user2.ID,
+			Permissions: []models.Permission{{ID: 2}, {ID: 3}},
+		})
+		tx.Create(&models.TopicModerator{
+			TopicName:   sportTopic.Name,
+			UserID:      user2.ID,
 			Permissions: []models.Permission{{ID: 1}},
 		})
 
-		tx.Model(&user).Association("Posts").Append([]models.Post{
+		tx.Model(&user1).Association("Posts").Append([]models.Post{
 			{Title: "post 1", Body: "post body 1", TopicName: techTopic.Name},
 		})
 

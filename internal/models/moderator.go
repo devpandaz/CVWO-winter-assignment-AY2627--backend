@@ -15,9 +15,19 @@ type TopicModerator struct {
 }
 
 type Permission struct {
-	ID          uint   `gorm:"primarykey"`
+	ID          uint   `gorm:"primarykey" json:"id"`
 	Name        string `gorm:"uniqueIndex" json:"name"`
-	Description string
+	Description string `json:"description"`
+}
+
+type TopicModerator_Permission struct {
+	TopicName    string `gorm:"primaryKey;column:topic_moderator_topic_name"`
+	UserID       uint   `gorm:"primaryKey;column:topic_moderator_user_id"`
+	PermissionID uint   `gorm:"primaryKey;column:permission_id"`
+}
+
+func (TopicModerator_Permission) TableName() string {
+	return "topic_moderator__permissions"
 }
 
 type RetrievedTopicModerator struct {

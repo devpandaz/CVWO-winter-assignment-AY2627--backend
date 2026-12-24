@@ -28,32 +28,32 @@ func HandleDeleteModerator(w http.ResponseWriter, r *http.Request) {
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 
 	if requestedTopic.ModerationsByCurrentUser == nil {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrRetrieveModerators+": user is not moderator", GetModerators)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteModerator+": user is not moderator", DeleteModerator)))
 		return
 	}
 
 	if !(len(*requestedTopic.ModerationsByCurrentUser) == 1 && (*requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrRetrieveModerators+": user does not have 'Everything' permission, cannot delete moderator", GetModerators)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteModerator+": user does not have 'Everything' permission, cannot delete moderator", DeleteModerator)))
 		return
 	}
 
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, GetModerators))
-		render.Render(w, r, api.ErrInternalServer)
-		return
-	}
-
-	moderatorsCount, err := topics.GetModeratorsCount(db, requestedTopic)
-	if moderatorsCount == 1 {
-		slog.Error(fmt.Sprintf(ErrDeleteModerator+": only 1 `Everything` moderator left (self), cannot delete self as moderator as this would leave the Topic modless", GetModerators))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, DeleteModerator))
 		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
 	payload := &payloads.DeleteModeratorRequest{}
 	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(DeleteModerator, fmt.Errorf("%w", err)))
+		render.Render(w, r, api.ErrInvalidRequest(ErrDeleteModerator, fmt.Errorf("%w", err)))
+		return
+	}
+
+	err := topics.FindOneEverythingModeratorThatIsNotDeletedOrEdited(db, requestedTopic, payload.UID)
+	if err != nil {
+		slog.Error(fmt.Sprintf(ErrDeleteModerator+": only 1 `Everything` moderator left (self), cannot delete self as moderator as this would leave the Topic modless", DeleteModerator))
+		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
@@ -65,5 +65,5 @@ func HandleDeleteModerator(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, http.StatusNoContent)
-	render.Render(w, r, &payloads.DeleteModeratorResponse{})
+	render.Render(w, r, &payloads.EmptyResponse{})
 }

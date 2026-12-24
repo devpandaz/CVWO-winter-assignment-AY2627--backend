@@ -16,11 +16,11 @@ func main() { // application binary to run database operations, like migrations
 		log.Fatal(err)
 	}
 
-	db, err := database.GetDB()
-	if err != nil {
-		fmt.Printf("Failed to connect to database: %v\n", err)
-		return
-	}
+	db := database.GetDB()
+	// if err != nil {
+	// 	fmt.Printf("Failed to connect to database: %v\n", err)
+	// 	return
+	// }
 
 	fmt.Println("Running database migrations, if any...")
 	// run migrations
@@ -31,12 +31,13 @@ func main() { // application binary to run database operations, like migrations
 		&models.PostVote{},
 		&models.TopicModerator{},
 		&models.Permission{},
+		&models.TopicModerator_Permission{},
 		&models.Comment{},
 		&models.TopicBannedUser{},
 		&models.RefreshToken{},
 	}
 
-	err = db.AutoMigrate(models...)
+	err := db.AutoMigrate(models...)
 	if err != nil {
 		fmt.Printf("Failed to run database migrations: %v\n", err)
 		return

@@ -122,15 +122,6 @@ func (rd *RefreshAccessTokenResponse) Render(w http.ResponseWriter, r *http.Requ
 	return nil
 }
 
-// RefreshAccessTokenResponse is the response payload for auth/refresh-access-token
-type SignOutResponse struct {
-}
-
-func (rd *SignOutResponse) Render(w http.ResponseWriter, r *http.Request) error {
-	// Pre-processing before a response is marshalled and sent across the wire
-	return nil
-}
-
 // ChangePasswordRequest is the request payload for auth/change-password
 type ChangePasswordRequest struct {
 	OldPassword      string `json:"oldPassword"`
@@ -160,14 +151,5 @@ func (a *ChangePasswordRequest) Bind(r *http.Request) error {
 		return fmt.Errorf("New password cannot be same as old password")
 	}
 
-	return nil
-}
-
-// ChangePasswordResponse is the response payload for auth/change-password
-type ChangePasswordResponse struct {
-}
-
-func (rd *ChangePasswordResponse) Render(w http.ResponseWriter, r *http.Request) error {
-	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }

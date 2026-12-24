@@ -60,6 +60,6 @@ func HandleChangePassword(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, http.StatusNoContent)
-	render.Render(w, r, &payloads.ChangePasswordResponse{})
+	render.Render(w, r, &payloads.EmptyResponse{})
 
 }

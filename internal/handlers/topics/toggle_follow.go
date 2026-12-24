@@ -45,5 +45,5 @@ func HandleToggleFollow(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, http.StatusNoContent)
-	render.Render(w, r, &payloads.ToggleFollowTopicResponse{})
+	render.Render(w, r, &payloads.EmptyResponse{})
 }
