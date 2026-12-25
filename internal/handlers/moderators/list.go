@@ -1,4 +1,4 @@
-package topics
+package moderators
 
 import (
 	"net/http"
@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	GetModerators = "topics.HandleGetModerators"
+	GetModerators = "moderators.HandleGet"
 
 	ErrRetrieveModerators = "Failed to retrieve moderators in %s"
 )
@@ -36,7 +36,7 @@ func NewModeratorResponse(topicModerator *models.RetrievedTopicModerator) *paylo
 	return resp
 }
 
-func HandleGetModerators(w http.ResponseWriter, r *http.Request) {
+func HandleList(w http.ResponseWriter, r *http.Request) {
 
 	// requestedTopic set by the TopicCtx middleware
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)

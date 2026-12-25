@@ -5,6 +5,8 @@ import (
 	"os"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/auth"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/moderators"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/posts"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/users"
 	"github.com/go-chi/chi/v5"
@@ -55,13 +57,24 @@ func SetUpRoutes(r chi.Router) {
 				r.Post("/edit", topics.HandleEditTopic)
 				r.Post("/toggle-follow", topics.HandleToggleFollow)
 				r.Route("/moderators", func(r chi.Router) {
-					r.Get("/", topics.HandleGetModerators)
-					r.Post("/new", topics.HandleCreateModerator)
-					r.Post("/edit", topics.HandleEditModerator)
-					r.Post("/delete", topics.HandleDeleteModerator)
+					r.Get("/", moderators.HandleList)
+					r.Post("/new", moderators.HandleCreate)
+					r.Post("/edit", moderators.HandleEdit)
+					r.Post("/delete", moderators.HandleDelete)
 				})
 				r.Route("/posts", func(r chi.Router) {
-					r.Post("/new", topics.HandleCreatePost)
+					r.Get("/", posts.HandleList)
+					r.Post("/new", posts.HandleCreate)
+					r.Route("/{postID}", func(r chi.Router) {
+						r.Use(PostCtx) // Load the *Post on the request context
+						r.Get("/", posts.HandleGet)
+						r.Post("/edit", posts.HandleEdit)
+						r.Post("/delete", posts.HandleDelete)
+						r.Post("/upvote", posts.HandleUpvote)
+						r.Post("/downvote", posts.HandleDownvote)
+						r.Post("/remove-upvote", posts.HandleRemoveUpvote)
+						r.Post("/remove-downvote", posts.HandleRemoveDownvote)
+					})
 				})
 				// r.Put("/", UpdateTopic)    // PUT /topics/123
 				// r.Delete("/", DeleteTopic) // DELETE /topics/123

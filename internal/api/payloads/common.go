@@ -9,7 +9,13 @@ import (
 // The payloads embed the data model objects.
 // ======
 
-// ModeratorResponse is the response payload for the RetrievedTopicModerator data model.
+type EmptyRequest struct {
+}
+
+func (a *EmptyRequest) Bind(r *http.Request) error {
+	return nil
+}
+
 type EmptyResponse struct {
 }
 

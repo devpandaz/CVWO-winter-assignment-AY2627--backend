@@ -1,4 +1,4 @@
-package topics
+package moderators
 
 import (
 	"net/http"
@@ -18,12 +18,12 @@ import (
 )
 
 const (
-	DeleteModerator = "topics.HandleDeleteModerator"
+	DeleteModerator = "moderators.HandleDelete"
 
 	ErrDeleteModerator = "Failed to delete moderator in %s"
 )
 
-func HandleDeleteModerator(w http.ResponseWriter, r *http.Request) {
+func HandleDelete(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 

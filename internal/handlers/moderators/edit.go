@@ -1,4 +1,4 @@
-package topics
+package moderators
 
 import (
 	"net/http"
@@ -18,12 +18,12 @@ import (
 )
 
 const (
-	EditModerator = "topics.HandleEditModerator"
+	EditModerator = "moderators.HandleEdit"
 
 	ErrEditModerator = "Failed to edit moderator in %s"
 )
 
-func HandleEditModerator(w http.ResponseWriter, r *http.Request) {
+func HandleEdit(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 

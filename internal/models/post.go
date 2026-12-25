@@ -15,15 +15,22 @@ type Post struct {
 
 	TopicName string `json:"topicName"`
 	UserID    uint   `json:"userID"`
+	User      User   `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
 
 	Comments []Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 }
 
 type PostVote struct {
 	UserID uint `gorm:"primaryKey"`
-	PostID int  `gorm:"primaryKey"`
+	PostID uint `gorm:"primaryKey"`
 	Upvote bool
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// includes computed fields beside Post model fields
+type RetrievedPost struct {
+	*Post
+	UpvotedByCurrentUser *bool `json:"upvotedByCurrentUser"` // true for up, false for down, or nil for neither (didnt vote)
 }

@@ -1,6 +1,7 @@
 package payloads
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -12,12 +13,14 @@ import (
 // The payloads embed the data model objects.
 // ======
 
-type CreatePostRequest struct {
-	Title string `gorm:"title"`
-	Body  string `gorm:"body"`
+type PostRequest struct {
+	*models.Post
 }
 
-func (a *CreatePostRequest) Bind(r *http.Request) error {
+func (a *PostRequest) Bind(r *http.Request) error {
+	if a.Post == nil {
+		return errors.New("missing ALL required Post fields")
+	}
 	if a.Title == "" {
 		return fmt.Errorf("Post title is required")
 	}
@@ -25,11 +28,12 @@ func (a *CreatePostRequest) Bind(r *http.Request) error {
 	return nil
 }
 
-type CreatePostResponse struct {
-	*models.Post
+type PostResponse struct {
+	*models.RetrievedPost
 }
 
-func (rd *CreatePostResponse) Render(w http.ResponseWriter, r *http.Request) error {
+func (rd *PostResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	// Pre-processing before a response is marshalled and sent across the wire
+	rd.User.Password = "" // hide user password hash
 	return nil
 }

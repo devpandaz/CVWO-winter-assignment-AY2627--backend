@@ -1,4 +1,4 @@
-package topics
+package posts
 
 import (
 	"net/http"
@@ -19,38 +19,39 @@ import (
 )
 
 const (
-	CreatePost = "topics.HandleCreatePost"
+	DownvotePost = "posts.HandleDownvote"
 
-	ErrCreatePost = "Failed to create post in %s"
+	ErrDownvotePost = "Failed to downvote post in %s"
 )
 
-func HandleCreatePost(w http.ResponseWriter, r *http.Request) {
+func HandleDownvote(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
-	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
+	// requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
+	requestedPost := r.Context().Value("requestedPost").(*models.RetrievedPost)
 
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, CreateModerator))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, DownvotePost))
 		render.Render(w, r, api.ErrInternalServer)
-		return
-	}
-
-	payload := &payloads.CreatePostRequest{}
-	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(ErrCreateModerator, fmt.Errorf("%w", err)))
 		return
 	}
 
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
-	newPostRecord, err := posts.CreatePost(db, requestedTopic, currentUserID, payload)
+	payload := &payloads.EmptyRequest{}
+	if err := render.Bind(r, payload); err != nil {
+		render.Render(w, r, api.ErrInvalidRequest(DownvotePost, fmt.Errorf("%w", err)))
+		return
+	}
+
+	err := posts.DownvotePost(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
-	render.Status(r, http.StatusCreated)
-	render.Render(w, r, &payloads.CreatePostResponse{Post: newPostRecord})
+	render.Status(r, http.StatusNoContent)
+	render.Render(w, r, &payloads.EmptyResponse{})
 }

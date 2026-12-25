@@ -1,4 +1,4 @@
-package topics
+package moderators
 
 import (
 	"net/http"
@@ -18,12 +18,12 @@ import (
 )
 
 const (
-	CreateModerator = "topics.HandleCreateModerator"
+	CreateModerator = "moderators.HandleCreate"
 
 	ErrCreateModerator = "Failed to create moderator in %s"
 )
 
-func HandleCreateModerator(w http.ResponseWriter, r *http.Request) {
+func HandleCreate(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 
