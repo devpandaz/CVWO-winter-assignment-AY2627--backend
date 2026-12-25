@@ -8,6 +8,13 @@ import (
 )
 
 func seed(db *database.Database) {
+	// db.Model(&models.Post{ID: 2}).Association("Comments").Append([]models.Comment{
+	// 	{Body: "comment 1", Path: "", UserID: 2},
+	// 	{Body: "nested comment 1", Path: "5", UserID: 2},
+	// 	{Body: "nested nested comment 1", Path: "5.6", UserID: 2},
+	// 	{Body: "nested nested comment 2", Path: "5.6", UserID: 2},
+	// })
+	// return
 
 	db.Transaction(func(tx *gorm.DB) error {
 		moderatorPermissions := []*models.Permission{

@@ -33,11 +33,11 @@ func List(db *database.Database, currentUserID uint) ([]*models.RetrievedTopic, 
 
 	mtopics := make([]*models.RetrievedTopic, len((topics)))
 	for i, t := range topics {
-		var moderationsByCurrentUser *[]models.Permission
+		var moderationsByCurrentUser []models.Permission
 		userModeratingRecord, err := GetUserModeratingRecord(db, t.Name, currentUserID)
 		if err == nil {
 			// current user is moderator of this topic
-			moderationsByCurrentUser = &userModeratingRecord.Permissions
+			moderationsByCurrentUser = userModeratingRecord.Permissions
 		}
 		mtopics[i] = &models.RetrievedTopic{Topic: t.Topic, FollowedByCurrentUser: t.FollowedByCurrentUser, ModerationsByCurrentUser: moderationsByCurrentUser}
 	}

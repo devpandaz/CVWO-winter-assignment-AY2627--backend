@@ -32,7 +32,7 @@ func HandleEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !(len(*requestedTopic.ModerationsByCurrentUser) == 1 && (*requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
+	if !(len(requestedTopic.ModerationsByCurrentUser) == 1 && (requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
 		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrEditModerator+": user does not have 'Everything' permission, cannot delete moderator", EditModerator)))
 		return
 	}

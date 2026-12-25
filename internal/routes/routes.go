@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/auth"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/comments"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/moderators"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/posts"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topics"
@@ -74,6 +75,9 @@ func SetUpRoutes(r chi.Router) {
 						r.Post("/downvote", posts.HandleDownvote)
 						r.Post("/remove-upvote", posts.HandleRemoveUpvote)
 						r.Post("/remove-downvote", posts.HandleRemoveDownvote)
+						r.Route("/comments", func(r chi.Router) {
+							r.Get("/", comments.HandleList)
+						})
 					})
 				})
 				// r.Put("/", UpdateTopic)    // PUT /topics/123

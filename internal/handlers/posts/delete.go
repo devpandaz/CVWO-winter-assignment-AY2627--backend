@@ -37,7 +37,7 @@ func HandleDelete(w http.ResponseWriter, r *http.Request) {
 
 		if requestedTopic.ModerationsByCurrentUser != nil {
 			hasPostsAndCommentsPermission := false
-			for _, permission := range *requestedTopic.ModerationsByCurrentUser {
+			for _, permission := range requestedTopic.ModerationsByCurrentUser {
 				if permission.Name == "Posts & Comments" || permission.Name == "Everything" {
 					hasPostsAndCommentsPermission = true
 					break

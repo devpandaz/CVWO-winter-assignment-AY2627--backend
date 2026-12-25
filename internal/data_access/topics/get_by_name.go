@@ -32,11 +32,11 @@ func GetByName(db *database.Database, name string, currentUserID uint) (*models.
 		followedByCurrentUser = true
 	}
 
-	var moderationsByCurrentUser *[]models.Permission
+	var moderationsByCurrentUser []models.Permission
 	userModeratingRecord, err := GetUserModeratingRecord(db, name, currentUserID)
 	if err == nil {
 		// current user is moderator of this topic
-		moderationsByCurrentUser = &userModeratingRecord.Permissions
+		moderationsByCurrentUser = userModeratingRecord.Permissions
 	}
 
 	return &models.RetrievedTopic{Topic: &requestedTopic, FollowedByCurrentUser: followedByCurrentUser, ModerationsByCurrentUser: moderationsByCurrentUser}, res.Error

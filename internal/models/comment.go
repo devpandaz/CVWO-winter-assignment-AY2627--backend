@@ -1,9 +1,11 @@
 package models
 
-import "gorm.io/gorm"
+import "time"
 
 type Comment struct {
-	gorm.Model
+	ID        uint `gorm:"primarykey"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
 
 	Path string `json:"path" gorm:"type:ltree;"`
 
@@ -13,5 +15,23 @@ type Comment struct {
 	Pinned bool `gorm:"default:false;"`
 
 	UserID uint `json:"userID"`
+	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"user"` // belongs-to User
+
 	PostID uint `json:"postID"`
+}
+
+type CommentVote struct {
+	UserID    uint `gorm:"primaryKey"`
+	CommentID uint `gorm:"primaryKey"`
+	Upvote    bool
+
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// includes computed fields beside Comment model fields
+type RetrievedComment struct {
+	*Comment
+	UpvotedByCurrentUser *bool               `json:"upvotedByCurrentUser"` // true for up, false for down, or nil for neither (didnt vote)
+	Replies              []*RetrievedComment `json:"replies"`
 }

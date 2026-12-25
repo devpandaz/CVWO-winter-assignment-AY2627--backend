@@ -35,5 +35,6 @@ type PostResponse struct {
 func (rd *PostResponse) Render(w http.ResponseWriter, r *http.Request) error {
 	// Pre-processing before a response is marshalled and sent across the wire
 	rd.User.Password = "" // hide user password hash
+	rd.User.Email = ""    // hide user email
 	return nil
 }

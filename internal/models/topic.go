@@ -45,6 +45,6 @@ func (TopicBannedUser) TableName() string {
 // includes computed fields beside Topic model fields
 type RetrievedTopic struct {
 	*Topic
-	FollowedByCurrentUser    bool          `json:"followedByCurrentUser"`
-	ModerationsByCurrentUser *[]Permission `json:"moderationsByCurrentUser"`
+	FollowedByCurrentUser    bool         `json:"followedByCurrentUser"`
+	ModerationsByCurrentUser []Permission `json:"moderationsByCurrentUser"`
 }

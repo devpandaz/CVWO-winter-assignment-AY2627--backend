@@ -32,7 +32,7 @@ func HandleCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !(len(*requestedTopic.ModerationsByCurrentUser) == 1 && (*requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
+	if !(len(requestedTopic.ModerationsByCurrentUser) == 1 && (requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
 		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrCreateModerator+": user does not have 'Everything' permission, cannot add moderator", CreateModerator)))
 		return
 	}

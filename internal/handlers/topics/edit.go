@@ -33,7 +33,7 @@ func HandleEditTopic(w http.ResponseWriter, r *http.Request) {
 	}
 
 	hasConfigPermission := false
-	for _, permission := range *requestedTopic.ModerationsByCurrentUser {
+	for _, permission := range requestedTopic.ModerationsByCurrentUser {
 		if permission.Name == "Config" || permission.Name == "Everything" {
 			hasConfigPermission = true
 			break
