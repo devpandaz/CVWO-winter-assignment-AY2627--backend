@@ -74,10 +74,10 @@ func seed(db *database.Database) {
 		})
 
 		tx.Model(&models.Post{ID: 1}).Association("Comments").Append([]models.Comment{
-			{Body: "comment 1", Path: "", UserID: 1},
-			{Body: "nested comment 1", Path: "1", UserID: 1},
-			{Body: "nested nested comment 1", Path: "1.2", UserID: 1},
-			{Body: "nested nested comment 2", Path: "1.2", UserID: 1},
+			{Body: "comment 1", Path: "", UserID: &user1.ID},
+			{Body: "nested comment 1", Path: "1", UserID: &user1.ID},
+			{Body: "nested nested comment 1", Path: "1.2", UserID: &user1.ID},
+			{Body: "nested nested comment 2", Path: "1.2", UserID: &user1.ID},
 		})
 		return nil
 	})

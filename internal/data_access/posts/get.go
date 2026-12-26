@@ -9,7 +9,6 @@ func Get(db *database.Database, postID string, currentUserID uint) (*models.Retr
 
 	var requestedPost models.Post
 	res := db.Preload("User").First(&requestedPost, postID)
-	requestedPost.User.Password = "" // hide the password hash
 	if res.Error != nil {
 		return nil, res.Error
 	}

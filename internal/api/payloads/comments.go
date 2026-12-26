@@ -1,11 +1,12 @@
 package payloads
 
 import (
-	// "errors"
-	// "fmt"
+	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
+	"github.com/go-chi/render"
 )
 
 // ======
@@ -18,12 +19,12 @@ type CommentRequest struct {
 }
 
 func (a *CommentRequest) Bind(r *http.Request) error {
-	// if a.Post == nil {
-	// 	return errors.New("missing ALL required Post fields")
-	// }
-	// if a.Title == "" {
-	// 	return fmt.Errorf("Post title is required")
-	// }
+	if a.Comment == nil {
+		return errors.New("missing ALL required Comment fields")
+	}
+	if a.Body == "<p></p>" || a.Body == "" {
+		return fmt.Errorf("Comment body is required")
+	}
 
 	return nil
 }
@@ -36,5 +37,15 @@ func (rd *CommentResponse) Render(w http.ResponseWriter, r *http.Request) error 
 	// Pre-processing before a response is marshalled and sent across the wire
 	rd.User.Password = "" // hide user password hash
 	rd.User.Email = ""    // hide user email
+	return nil
+}
+
+type ListCommentsResponse struct {
+	Count    int               `json:"count"`
+	Comments []render.Renderer `json:"comments"`
+}
+
+func (rd *ListCommentsResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }

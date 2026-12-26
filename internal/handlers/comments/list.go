@@ -54,13 +54,13 @@ func HandleList(w http.ResponseWriter, r *http.Request) {
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
-	comments, err := comments.List(db, requestedPost, currentUserID)
+	commentsCount, comments, err := comments.List(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(fmt.Sprintf(ErrRetrieveComments+"%s", ListComments, err.Error()))
 		render.Render(w, r, api.ErrRetrieveResource)
 		return
 	}
-	if err := render.RenderList(w, r, NewCommentListResponse(comments)); err != nil {
+	if err := render.Render(w, r, &payloads.ListCommentsResponse{Count: commentsCount, Comments: NewCommentListResponse(comments)}); err != nil {
 		render.Render(w, r, api.ErrRender(err))
 		return
 	}

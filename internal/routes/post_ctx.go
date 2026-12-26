@@ -37,7 +37,6 @@ func PostCtx(next http.Handler) http.Handler {
 		var err error
 
 		if postID := chi.URLParam(r, "postID"); postID != "" {
-			// pass in currentUserID to determine if user is banned from the topic
 			requestedPost, err = posts.Get(db, postID, currentUserID)
 		} else {
 			render.Render(w, r, api.ErrResourceNotFound)

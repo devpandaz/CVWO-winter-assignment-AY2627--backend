@@ -32,8 +32,8 @@ func HandleDelete(w http.ResponseWriter, r *http.Request) {
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
-	if requestedPost.UserID != currentUserID {
-		// current user not owner of post, but might be moderator with "Posts & Comments" permission
+	if *requestedPost.UserID != currentUserID {
+		// current user not owner of post, but might be moderator with "Posts & Comments" permission, can delete if so
 
 		if requestedTopic.ModerationsByCurrentUser != nil {
 			hasPostsAndCommentsPermission := false

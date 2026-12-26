@@ -14,7 +14,7 @@ type Post struct {
 	Upvotes int    `gorm:"default:0;" json:"upvotes"`
 
 	TopicName string `json:"topicName"`
-	UserID    uint   `json:"userID"`
+	UserID    *uint  `json:"userID"`                                                    // nullable, as we show [deleted] for deleted INDIVIDUAL post
 	User      User   `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
 
 	Comments []Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`

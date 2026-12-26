@@ -11,7 +11,7 @@ func CreatePost(db *database.Database, topic *models.RetrievedTopic, uid uint, p
 		Title:     payload.Title,
 		Body:      payload.Body,
 		TopicName: topic.Name,
-		UserID:    uid,
+		UserID:    &uid,
 	}
 	res := db.Create(&newPost)
 

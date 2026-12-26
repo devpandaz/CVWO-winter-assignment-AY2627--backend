@@ -7,14 +7,14 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 )
 
-func List(db *database.Database, post *models.RetrievedPost, currentUserID uint) ([]*models.RetrievedComment, error) {
+func List(db *database.Database, post *models.RetrievedPost, currentUserID uint) (int, []*models.RetrievedComment, error) {
 	var comments []models.Comment
-	res := db.Debug().Where("post_id = ?", post.ID).Preload("User").Order("nlevel(path), created_at").Find(&comments)
+	res := db.Debug().Where("post_id = ?", post.ID).Preload("User").Order("created_at").Find(&comments)
 	if res.Error != nil {
-		return nil, res.Error
+		return 0, nil, res.Error
 	}
 
-	// set UpvotedByCurrentUser for every comment
+	// == set UpvotedByCurrentUser for every comment
 	mcomments := make([]*models.RetrievedComment, len(comments))
 	for i, comment := range comments {
 		var voteRecord models.CommentVote
@@ -28,15 +28,18 @@ func List(db *database.Database, post *models.RetrievedPost, currentUserID uint)
 			mcomments[i] = &models.RetrievedComment{Comment: &comment, UpvotedByCurrentUser: nil}
 		}
 	}
+	// ==
 
-	visited := make([]bool, len(mcomments))
+	// group replies of comment recursively
+	// (a reply is also a comment, just nested)
+	visited := make([]bool, len(comments))
 	for i := 0; i < len(mcomments); i++ {
 		visited[i] = false
 	}
-
 	mmcomments := f(mcomments, visited, "")
+	// ===
 
-	return mmcomments, nil
+	return len(comments), mmcomments, nil
 }
 
 // group replies of comment recursively

@@ -26,13 +26,13 @@ const (
 
 func HandleEdit(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
-	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
+	// requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 	requestedPost := r.Context().Value("requestedPost").(*models.RetrievedPost)
 
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
-	if requestedPost.UserID != currentUserID {
+	if *requestedPost.UserID != currentUserID {
 		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrEditPost+": current user is not owner of post, cannot edit post", EditPost)))
 		return
 	}
@@ -50,7 +50,7 @@ func HandleEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.EditPost(db, requestedTopic, requestedPost, payload)
+	err := posts.EditPost(db, requestedPost, payload)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

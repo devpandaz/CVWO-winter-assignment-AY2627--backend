@@ -14,8 +14,9 @@ type Comment struct {
 
 	Pinned bool `gorm:"default:false;"`
 
-	UserID uint `json:"userID"`
-	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"user"` // belongs-to User
+	UserID *uint `json:"userID"`                                                     // nullable, as we show [deleted] for deleted INDIVIDUAL post
+	User   User  `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"user"` // belongs-to User
+	// deleting a user will still preserve its comments, at frontend we show [deleted]
 
 	PostID uint `json:"postID"`
 }
