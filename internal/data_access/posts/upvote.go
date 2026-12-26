@@ -23,7 +23,10 @@ func UpvotePost(db *database.Database, post *models.RetrievedPost, uid uint) err
 				if result.Error != nil {
 					return result.Error
 				}
-				tx.Model(post.Post).UpdateColumn("upvotes", gorm.Expr("upvotes + ?", 2)) // from downvote to upvote, change = +2
+				result = tx.Model(post.Post).UpdateColumn("upvotes", gorm.Expr("upvotes + ?", 2)) // from downvote to upvote, change = +2
+				if result.Error != nil {
+					return result.Error
+				}
 			}
 		} else {
 			// current user has not have any vote record yet
@@ -35,7 +38,10 @@ func UpvotePost(db *database.Database, post *models.RetrievedPost, uid uint) err
 			if result.Error != nil {
 				return result.Error
 			}
-			tx.Model(post.Post).UpdateColumn("upvotes", gorm.Expr("upvotes + ?", 1))
+			result = tx.Model(post.Post).UpdateColumn("upvotes", gorm.Expr("upvotes + ?", 1))
+			if result.Error != nil {
+				return result.Error
+			}
 		}
 
 		return nil

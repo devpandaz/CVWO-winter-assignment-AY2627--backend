@@ -6,8 +6,11 @@ import (
 )
 
 func List(db *database.Database, topic *models.RetrievedTopic, currentUserID uint) ([]*models.RetrievedPost, error) {
+
+	// we list posts that are not "[deleted]", but actually the "[deleted]" post is still reachable via permalink
+
 	var posts []models.Post
-	res := db.Where("topic_name = ?", topic.Name).Preload("User").Find(&posts)
+	res := db.Where("topic_name = ? AND user_id IS NOT NULL", topic.Name).Preload("User").Find(&posts)
 	if res.Error != nil {
 		return nil, res.Error
 	}

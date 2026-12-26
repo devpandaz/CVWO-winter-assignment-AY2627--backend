@@ -7,7 +7,9 @@ import (
 
 func DeletePost(db *database.Database, post *models.RetrievedPost) error {
 
-	res := db.Delete(post.Post)
+	// Like in Reddit, deleting a post blanks out the author's username and post content
+	// res := db.Delete(post.Post)
+	res := db.Debug().Exec("UPDATE posts SET user_id = NULL, body = NULL WHERE id = ?", post.ID)
 
 	return res.Error
 }

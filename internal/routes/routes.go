@@ -82,6 +82,10 @@ func SetUpRoutes(r chi.Router) {
 								r.Use(CommentCtx) // Load the *Post on the request context
 								r.Post("/edit", comments.HandleEdit)
 								r.Post("/delete", comments.HandleDelete)
+								r.Post("/upvote", comments.HandleUpvote)
+								r.Post("/downvote", comments.HandleDownvote)
+								r.Post("/remove-upvote", comments.HandleRemoveUpvote)
+								r.Post("/remove-downvote", comments.HandleRemoveDownvote)
 							})
 						})
 					})

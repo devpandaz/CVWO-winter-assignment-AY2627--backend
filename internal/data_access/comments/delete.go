@@ -1,6 +1,8 @@
 package comments
 
 import (
+	"fmt"
+
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"gorm.io/gorm"
@@ -13,9 +15,9 @@ func DeleteComment(db *database.Database, comment *models.RetrievedComment) erro
 	// if a comment has replies, the comment only becomes [deleted], as we need to maintain replies hierarchy (ltree)
 	// if not, the comment is removed completely and disappears
 
-	// check if comment has any replies
+	// check if comment has any replies left in db
 	var reply models.Comment
-	res := db.Debug().Where("path <> '' AND path <> ? AND path <@ ?", comment.Path, comment.Path).First(&reply)
+	res := db.Debug().Where("path <> '' AND subpath(path, -1) = ?", fmt.Sprintf("%d", comment.ID)).First(&reply)
 	if res.Error == nil {
 		// has replies, set user_id to null and clear comment body only
 		res = db.Debug().Exec("UPDATE comments SET user_id = NULL, body = '' WHERE id = ?", comment.ID)
@@ -62,9 +64,9 @@ func deleteCommentAndItsAncestorIfAncestorIsDeletedAndHasNoMoreReplies(db *datab
 	} else {
 		// has ancestor
 
-		// check if ancestor has any replies left
+		// check if ancestor has any replies left in db
 		var reply models.Comment
-		res = db.Debug().Where("path <> '' AND path <> ? AND path <@ ?", ancestor.Path, ancestor.Path).First(&reply)
+		res = db.Debug().Where("path <> '' AND subpath(path, -1) = ?", fmt.Sprintf("%d", ancestor.ID)).First(&reply)
 		if res.Error == gorm.ErrRecordNotFound {
 			// ancestor no more replies left
 

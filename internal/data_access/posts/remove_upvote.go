@@ -1,20 +1,30 @@
 package posts
 
 import (
+	"fmt"
+
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func RemoveUpvoteOfPost(db *database.Database, post *models.RetrievedPost, uid uint) error {
 
 	err := db.Transaction(func(tx *gorm.DB) error {
-		res := tx.Where("post_id = ? AND user_id = ?", post.ID, uid).Delete(&models.PostVote{})
+		var deletedPostVoteRecords []models.PostVote
+		res := tx.Clauses(clause.Returning{}).Where("post_id = ? AND user_id = ?", post.ID, uid).Delete(&deletedPostVoteRecords)
 		if res.Error != nil {
 			return res.Error
 		}
+		if len(deletedPostVoteRecords) == 0 {
+			return fmt.Errorf("no upvote record found, cannot remove upvote")
+		}
 
-		tx.Model(post.Post).UpdateColumn("upvotes", gorm.Expr("upvotes + ?", -1))
+		res = tx.Model(post.Post).UpdateColumn("upvotes", gorm.Expr("upvotes + ?", -1))
+		if res.Error != nil {
+			return res.Error
+		}
 
 		return nil
 	})
