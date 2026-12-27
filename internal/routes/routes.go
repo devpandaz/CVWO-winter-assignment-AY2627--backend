@@ -55,7 +55,8 @@ func SetUpRoutes(r chi.Router) {
 			r.Route("/{topicName}", func(r chi.Router) {
 				r.Use(TopicCtx) // Load the *Topic on the request context
 				r.Get("/", topics.HandleGet)
-				r.Post("/edit", topics.HandleEditTopic)
+				r.Post("/edit", topics.HandleEdit)
+				r.Post("/delete", topics.HandleDelete)
 				r.Post("/toggle-follow", topics.HandleToggleFollow)
 				r.Route("/moderators", func(r chi.Router) {
 					r.Get("/", moderators.HandleList)

@@ -23,7 +23,7 @@ const (
 	ErrEditTopic = "Failed to edit topic in %s"
 )
 
-func HandleEditTopic(w http.ResponseWriter, r *http.Request) {
+func HandleEdit(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 

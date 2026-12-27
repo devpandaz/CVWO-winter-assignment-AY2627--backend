@@ -22,9 +22,13 @@ type Comment struct {
 }
 
 type CommentVote struct {
-	UserID    uint `gorm:"primaryKey"`
-	CommentID uint `gorm:"primaryKey"`
-	Upvote    bool
+	UserID uint `gorm:"primaryKey"`
+	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
+
+	CommentID uint    `gorm:"primaryKey"`
+	Comment   Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"comment"` // belongs-to Comment
+
+	Upvote bool
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`

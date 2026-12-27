@@ -22,7 +22,11 @@ type Post struct {
 
 type PostVote struct {
 	UserID uint `gorm:"primaryKey"`
+	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
+
 	PostID uint `gorm:"primaryKey"`
+	Post   Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"post"` // belongs-to Post
+
 	Upvote bool
 
 	CreatedAt time.Time `json:"createdAt"`
