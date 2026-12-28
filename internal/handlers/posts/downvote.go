@@ -45,7 +45,7 @@ func HandleDownvote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.DownvotePost(db, requestedPost, currentUserID)
+	err := posts.Downvote(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

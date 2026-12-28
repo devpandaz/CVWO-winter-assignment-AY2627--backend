@@ -45,7 +45,7 @@ func HandleRemoveUpvote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.RemoveUpvoteOfPost(db, requestedPost, currentUserID)
+	err := posts.RemoveUpvote(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

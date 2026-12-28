@@ -68,7 +68,7 @@ func HandleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.DeletePost(db, requestedPost)
+	err := posts.Delete(db, requestedPost)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

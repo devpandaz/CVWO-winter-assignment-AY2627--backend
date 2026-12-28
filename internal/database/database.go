@@ -51,11 +51,11 @@ func init() {
 	// == for many2many Join Tables ==
 	db.SetupJoinTable(&models.Topic{}, "Moderators", &models.TopicModerator{})
 	db.SetupJoinTable(&models.TopicModerator{}, "Permissions", &models.TopicModerator_Permission{})
-	db.SetupJoinTable(&models.Topic{}, "Followers", &models.TopicFollower{})
-	db.SetupJoinTable(&models.Topic{}, "BannedUsers", &models.TopicBannedUser{})
+	// db.SetupJoinTable(&models.Topic{}, "Followers", &models.TopicFollower{})
+	// db.SetupJoinTable(&models.Topic{}, "BannedUsers", &models.TopicBannedUser{})
 
 	db.SetupJoinTable(&models.User{}, "ModeratingTopics", &models.TopicModerator{})
-	db.SetupJoinTable(&models.User{}, "FollowedTopics", &models.TopicFollower{})
+	// db.SetupJoinTable(&models.User{}, "FollowedTopics", &models.TopicFollower{})
 	// ===
 }
 

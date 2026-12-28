@@ -9,7 +9,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-func RemoveDownvoteOfPost(db *database.Database, post *models.RetrievedPost, uid uint) error {
+func RemoveDownvote(db *database.Database, post *models.RetrievedPost, uid uint) error {
 
 	err := db.Transaction(func(tx *gorm.DB) error {
 		var deletedPostVoteRecords []models.PostVote

@@ -1,4 +1,4 @@
-package moderators
+package topic_moderators
 
 import (
 	"net/http"
@@ -9,7 +9,7 @@ import (
 	"log/slog"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topics"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topic_moderators"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"github.com/go-chi/render"
@@ -51,13 +51,13 @@ func HandleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// check username exists
-	userToBeAddedAsModerator, err := topics.CheckUsernameExistsAndNotModeratorYet(db, requestedTopic.Name, payload.Username)
+	userToBeAddedAsModerator, err := topic_moderators.CheckUsernameExistsAndNotModeratorYet(db, requestedTopic.Name, payload.Username)
 	if err != nil {
 		render.Render(w, r, api.ErrInvalidRequest(ErrCreateModerator, fmt.Errorf("%w", err)))
 		return
 	}
 
-	newTopicModeratorRecord, err := topics.AddModerator(db, requestedTopic, userToBeAddedAsModerator.ID, payload)
+	newTopicModeratorRecord, err := topic_moderators.Add(db, requestedTopic, userToBeAddedAsModerator.ID, payload)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

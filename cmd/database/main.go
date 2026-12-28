@@ -34,7 +34,7 @@ func main() { // application binary to run database operations, like migrations
 		&models.TopicModerator_Permission{},
 		&models.Comment{},
 		&models.CommentVote{},
-		&models.TopicBannedUser{},
+		// &models.TopicBannedUser{},
 		&models.RefreshToken{},
 	}
 

@@ -6,7 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func DownvotePost(db *database.Database, post *models.RetrievedPost, uid uint) error {
+func Downvote(db *database.Database, post *models.RetrievedPost, uid uint) error {
 
 	err := db.Transaction(func(tx *gorm.DB) error {
 

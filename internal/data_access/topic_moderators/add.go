@@ -1,4 +1,4 @@
-package topics
+package topic_moderators
 
 import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
@@ -6,7 +6,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 )
 
-func AddModerator(db *database.Database, topic *models.RetrievedTopic, uid uint, payload *payloads.AddModeratorRequest) (*models.TopicModerator, error) {
+func Add(db *database.Database, topic *models.RetrievedTopic, uid uint, payload *payloads.AddModeratorRequest) (*models.TopicModerator, error) {
 	permissionRecords := []models.Permission{}
 	for permissionName, checked := range payload.CheckboxStates {
 		if checked {

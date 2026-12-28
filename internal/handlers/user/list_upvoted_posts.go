@@ -28,6 +28,14 @@ func HandleListUpvotedPosts(w http.ResponseWriter, r *http.Request) {
 	// requestedUser set by the UserCtx middleware
 	requestedUser := r.Context().Value("requestedUser").(*models.User)
 
+	_, claims, _ := jwtauth.FromContext(r.Context())
+	currentUserID := uint(claims["uid"].(float64))
+
+	if requestedUser.ID != currentUserID {
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrRetrieveUpvotedPosts+": current user is not viewing own profile, cannot show private info", ListUpvotedPosts)))
+		return
+	}
+
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
 		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, ListUpvotedPosts))
@@ -35,16 +43,13 @@ func HandleListUpvotedPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, claims, _ := jwtauth.FromContext(r.Context())
-	currentUserID := uint(claims["uid"].(float64))
-
-	posts, err := posts.ListUpvotedByCurrentUser(db, requestedUser, currentUserID)
+	upvotedPosts, err := posts.ListVotedByCurrentUser(db, requestedUser, true) // true for upvoted
 	if err != nil {
 		slog.Error(fmt.Sprintf(ErrRetrievePosts+"%s", ListUpvotedPosts, err.Error()))
 		render.Render(w, r, api.ErrRetrieveResource)
 		return
 	}
-	if err := render.RenderList(w, r, common.NewPostListResponse(posts)); err != nil {
+	if err := render.RenderList(w, r, common.NewPostListResponse(upvotedPosts)); err != nil {
 		render.Render(w, r, api.ErrRender(err))
 		return
 	}

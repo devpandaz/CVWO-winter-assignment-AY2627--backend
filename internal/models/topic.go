@@ -17,34 +17,34 @@ type Topic struct {
 
 	Posts []Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"posts"`
 
-	Followers []User `gorm:"many2many:topic_followers;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"followers"`
+	// Followers []User `gorm:"many2many:topic_followers;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"followers"`
 
-	BannedUsers []User `gorm:"many2many:topic__banned_users;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"bannedUsers"`
+	// BannedUsers []User `gorm:"many2many:topic__banned_users;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"bannedUsers"`
 }
 
-type TopicFollower struct {
-	TopicName string `gorm:"primaryKey"`
-	UserID    uint   `gorm:"primaryKey"`
+// type TopicFollower struct {
+// 	TopicName string `gorm:"primaryKey"`
+// 	UserID    uint   `gorm:"primaryKey"`
 
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
+// 	CreatedAt time.Time `json:"createdAt"`
+// 	UpdatedAt time.Time `json:"updatedAt"`
+// }
 
-type TopicBannedUser struct {
-	TopicName string `gorm:"primaryKey"`
-	UserID    uint   `gorm:"primaryKey"`
+// type TopicBannedUser struct {
+// 	TopicName string `gorm:"primaryKey"`
+// 	UserID    uint   `gorm:"primaryKey"`
 
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
+// 	CreatedAt time.Time `json:"createdAt"`
+// 	UpdatedAt time.Time `json:"updatedAt"`
+// }
 
-func (TopicBannedUser) TableName() string {
-	return "topic__banned_users"
-}
+// func (TopicBannedUser) TableName() string {
+// 	return "topic__banned_users"
+// }
 
 // includes computed fields beside Topic model fields
 type RetrievedTopic struct {
 	*Topic
-	FollowedByCurrentUser    bool         `json:"followedByCurrentUser"`
+	// FollowedByCurrentUser    bool         `json:"followedByCurrentUser"`
 	ModerationsByCurrentUser []Permission `json:"moderationsByCurrentUser"`
 }

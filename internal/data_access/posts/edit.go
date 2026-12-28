@@ -6,7 +6,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 )
 
-func EditPost(db *database.Database, post *models.RetrievedPost, payload *payloads.PostRequest) error {
+func Edit(db *database.Database, post *models.RetrievedPost, payload *payloads.PostRequest) error {
 
 	res := db.Model(post.Post).Updates(map[string]any{"title": payload.Title, "body": payload.Body})
 

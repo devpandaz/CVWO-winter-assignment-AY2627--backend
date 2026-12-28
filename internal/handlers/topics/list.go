@@ -21,10 +21,10 @@ const (
 	ErrRetrieveTopics = "Failed to retrieve topics in %s"
 )
 
-func NewTopicListResponse(topics []*models.RetrievedTopic) []render.Renderer {
+func NewTopicListResponse(topics []models.RetrievedTopic) []render.Renderer {
 	list := []render.Renderer{}
 	for _, topic := range topics {
-		list = append(list, NewTopicResponse(topic))
+		list = append(list, NewTopicResponse(&topic))
 	}
 	return list
 }

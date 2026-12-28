@@ -1,4 +1,4 @@
-package topics
+package topic_moderators
 
 import (
 	"fmt"

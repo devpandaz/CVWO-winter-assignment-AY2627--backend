@@ -6,9 +6,12 @@ import (
 
 type TopicModerator struct {
 	TopicName string `gorm:"primaryKey"`
-	UserID    uint   `gorm:"primaryKey"`
+	Topic     Topic  `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"topic"` // belongs-to Topic
 
-	Permissions []Permission `gorm:"many2many:topic_moderator__permissions;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	UserID uint `gorm:"primaryKey"`
+	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
+
+	Permissions []Permission `gorm:"many2many:topic_moderator__permissions;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"permissions"`
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -28,9 +31,4 @@ type TopicModerator_Permission struct {
 
 func (TopicModerator_Permission) TableName() string {
 	return "topic_moderator__permissions"
-}
-
-type RetrievedTopicModerator struct {
-	User        User         `json:"user"`
-	Permissions []Permission `json:"permissions"`
 }

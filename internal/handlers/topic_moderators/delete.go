@@ -1,4 +1,4 @@
-package moderators
+package topic_moderators
 
 import (
 	"net/http"
@@ -9,7 +9,7 @@ import (
 	"log/slog"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topics"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/data_access/topic_moderators"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"github.com/go-chi/render"
@@ -18,46 +18,46 @@ import (
 )
 
 const (
-	EditModerator = "moderators.HandleEdit"
+	DeleteModerator = "moderators.HandleDelete"
 
-	ErrEditModerator = "Failed to edit moderator in %s"
+	ErrDeleteModerator = "Failed to delete moderator in %s"
 )
 
-func HandleEdit(w http.ResponseWriter, r *http.Request) {
+func HandleDelete(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
 	requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 
 	if requestedTopic.ModerationsByCurrentUser == nil {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrEditModerator+": user is not moderator", EditModerator)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteModerator+": user is not moderator", DeleteModerator)))
 		return
 	}
 
 	if !(len(requestedTopic.ModerationsByCurrentUser) == 1 && (requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrEditModerator+": user does not have 'Everything' permission, cannot delete moderator", EditModerator)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteModerator+": user does not have 'Everything' permission, cannot delete moderator", DeleteModerator)))
 		return
 	}
 
 	db, ok := r.Context().Value("DB").(*database.Database)
 	if !ok {
-		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, EditModerator))
+		slog.Error(fmt.Sprintf(common.ErrRetrieveDatabase, DeleteModerator))
 		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
-	payload := &payloads.EditModeratorRequest{}
+	payload := &payloads.DeleteModeratorRequest{}
 	if err := render.Bind(r, payload); err != nil {
-		render.Render(w, r, api.ErrInvalidRequest(ErrEditModerator, fmt.Errorf("%w", err)))
+		render.Render(w, r, api.ErrInvalidRequest(ErrDeleteModerator, fmt.Errorf("%w", err)))
 		return
 	}
 
-	err := topics.FindOneEverythingModeratorThatIsNotDeletedOrEdited(db, requestedTopic, payload.UID)
+	err := topic_moderators.FindOneEverythingModeratorThatIsNotDeletedOrEdited(db, requestedTopic, payload.UID)
 	if err != nil {
-		slog.Error(fmt.Sprintf(ErrEditModerator+": only 1 `Everything` moderator left (self), cannot edit self as self must stay as 'Everything' moderator", EditModerator))
+		slog.Error(fmt.Sprintf(ErrDeleteModerator+": only 1 `Everything` moderator left (self), cannot delete self as moderator as this would leave the Topic modless", DeleteModerator))
 		render.Render(w, r, api.ErrInternalServer)
 		return
 	}
 
-	err = topics.EditModerator(db, requestedTopic, payload)
+	err = topic_moderators.Delete(db, requestedTopic, payload.UID)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

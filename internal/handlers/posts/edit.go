@@ -50,7 +50,7 @@ func HandleEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.EditPost(db, requestedPost, payload)
+	err := posts.Edit(db, requestedPost, payload)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

@@ -19,7 +19,6 @@ func seed(db *database.Database) {
 	db.Transaction(func(tx *gorm.DB) error {
 		moderatorPermissions := []*models.Permission{
 			{Name: "Everything", Description: "Full access including the ability to manage moderator access and permissions. "},
-			{Name: "Followers", Description: "Remove and ban followers. "},
 			{Name: "Config", Description: "Manage topic look and feel. "},
 			{Name: "Posts & Comments", Description: "Take action on content. "},
 		}

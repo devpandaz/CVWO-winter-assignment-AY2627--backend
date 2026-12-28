@@ -6,7 +6,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 )
 
-func CreatePost(db *database.Database, topic *models.RetrievedTopic, uid uint, payload *payloads.PostRequest) (*models.Post, error) {
+func Create(db *database.Database, topic *models.RetrievedTopic, uid uint, payload *payloads.PostRequest) (*models.Post, error) {
 	newPost := models.Post{
 		Title:     payload.Title,
 		Body:      payload.Body,

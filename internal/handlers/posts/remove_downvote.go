@@ -45,7 +45,7 @@ func HandleRemoveDownvote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.RemoveDownvoteOfPost(db, requestedPost, currentUserID)
+	err := posts.RemoveDownvote(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

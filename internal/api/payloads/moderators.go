@@ -12,9 +12,8 @@ import (
 // The payloads embed the data model objects.
 // ======
 
-// ModeratorResponse is the response payload for the RetrievedTopicModerator data model.
 type ModeratorResponse struct {
-	models.RetrievedTopicModerator
+	models.TopicModerator
 }
 
 func (rd *ModeratorResponse) Render(w http.ResponseWriter, r *http.Request) error {

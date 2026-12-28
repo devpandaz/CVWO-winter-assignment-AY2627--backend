@@ -6,8 +6,8 @@ import (
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/auth"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/comments"
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/moderators"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/posts"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topic_moderators"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topics"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/user"
 	"github.com/go-chi/chi/v5"
@@ -57,12 +57,12 @@ func SetUpRoutes(r chi.Router) {
 				r.Get("/", topics.HandleGet)
 				r.Post("/edit", topics.HandleEdit)
 				r.Post("/delete", topics.HandleDelete)
-				r.Post("/toggle-follow", topics.HandleToggleFollow)
+				// r.Post("/toggle-follow", topics.HandleToggleFollow)
 				r.Route("/moderators", func(r chi.Router) {
-					r.Get("/", moderators.HandleList)
-					r.Post("/new", moderators.HandleCreate)
-					r.Post("/edit", moderators.HandleEdit)
-					r.Post("/delete", moderators.HandleDelete)
+					r.Get("/", topic_moderators.HandleList)
+					r.Post("/new", topic_moderators.HandleCreate)
+					r.Post("/edit", topic_moderators.HandleEdit)
+					r.Post("/delete", topic_moderators.HandleDelete)
 				})
 				r.Route("/posts", func(r chi.Router) {
 					r.Get("/", posts.HandleList)
@@ -101,6 +101,10 @@ func SetUpRoutes(r chi.Router) {
 				r.Get("/posts", user.HandleListPosts)
 				r.Get("/comments", user.HandleListComments)
 				r.Get("/upvoted-posts", user.HandleListUpvotedPosts)
+				r.Get("/downvoted-posts", user.HandleListDownvotedPosts)
+				r.Get("/upvoted-comments", user.HandleListUpvotedComments)
+				r.Get("/downvoted-comments", user.HandleListDownvotedComments)
+				r.Get("/moderating-topics", user.HandleListModeratingTopics)
 			})
 			// r.Post("/change-username", users.HandleGet)
 		})

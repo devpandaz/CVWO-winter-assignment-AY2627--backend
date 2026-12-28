@@ -12,7 +12,7 @@ func ListByTopic(db *database.Database, topic *models.RetrievedTopic, currentUse
 	// we list posts that are not "[deleted]", but actually the "[deleted]" post is still reachable via permalink
 
 	var posts []models.Post
-	res := db.Where("topic_name = ? AND user_id IS NOT NULL", topic.Name).Preload("User").Find(&posts)
+	res := db.Where("topic_name = ? AND user_id IS NOT NULL", topic.Name).Order("created_at desc").Preload("User").Find(&posts)
 	if res.Error != nil {
 		return nil, res.Error
 	}
@@ -27,7 +27,7 @@ func ListCreatedByUser(db *database.Database, requestedUser *models.User, curren
 	// we list posts that are not "[deleted]", but actually the "[deleted]" post is still reachable via permalink
 
 	var posts []models.Post
-	res := db.Where("user_id = ?", requestedUser.ID).Find(&posts)
+	res := db.Where("user_id = ?", requestedUser.ID).Order("created_at desc").Find(&posts)
 	if res.Error != nil {
 		return nil, res.Error
 	}
@@ -68,29 +68,26 @@ func indicateIfEachPostIsUpvotedByCurrentUser(db *database.Database, posts []mod
 	return mposts
 }
 
-func ListUpvotedByCurrentUser(db *database.Database, requestedUser *models.User, currentUserID uint) ([]*models.RetrievedPost, error) {
+func ListVotedByCurrentUser(db *database.Database, currentUser *models.User, upvote bool) ([]*models.RetrievedPost, error) {
 	// user_id IS NULL means post is "[deleted]"
 	// we list posts that are not "[deleted]", but actually the "[deleted]" post is still reachable via permalink
 
 	var posts []models.Post
-	res := db.Where("user_id = ?", requestedUser.ID).Find(&posts)
+	res := db.Joins("JOIN post_votes ON posts.id = post_votes.post_id").Where("posts.user_id IS NOT NULL AND post_votes.upvote = ? AND post_votes.user_id = ?", upvote, currentUser.ID).Order("post_votes.updated_at desc").Preload("User").Find(&posts)
 	if res.Error != nil {
 		return nil, res.Error
 	}
 
-	mposts := indicateIfEachPostIsUpvotedByCurrentUser(db, posts, currentUserID)
+	mposts := indicateIfEachPostIsUpvotedByCurrentUser(db, posts, currentUser.ID)
 
 	for i, mpost := range mposts {
 		// ===
-		topicOfThisPost, err := topics.GetByName(db, mpost.TopicName, currentUserID)
+		topicOfThisPost, err := topics.GetByName(db, mpost.TopicName, currentUser.ID)
 		if err != nil {
 			return nil, err
 		}
 		mposts[i].Topic = topicOfThisPost
 		// ===
-
-		mposts[i].User = *requestedUser
-
 	}
 
 	return mposts, nil

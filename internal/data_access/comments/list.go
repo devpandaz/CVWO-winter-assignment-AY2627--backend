@@ -64,11 +64,11 @@ func ListByUser(db *database.Database, requestedUser *models.User, currentUserID
 
 	for i, mcomment := range mcomments {
 		// ===
-		topicOfThisPost, err := topics.GetByName(db, mcomment.Post.TopicName, currentUserID)
+		topicOfThisComment, err := topics.GetByName(db, mcomment.Post.TopicName, currentUserID)
 		if err != nil {
 			return nil, err
 		}
-		mcomments[i].Topic = topicOfThisPost
+		mcomments[i].Topic = topicOfThisComment
 		// ===
 
 		mcomments[i].User = *requestedUser
@@ -95,4 +95,28 @@ func indicateIfEachCommentIsUpvotedByCurrentUser(db *database.Database, comments
 	// ==
 
 	return mcomments
+}
+
+func ListVotedByCurrentUser(db *database.Database, currentUser *models.User, upvote bool) ([]*models.RetrievedComment, error) {
+	// user_id IS NULL means comment is "[deleted]"
+	// we list comments that are not "[deleted]", but actually the "[deleted]" comment is still reachable via permalink
+
+	var comments []models.Comment
+	res := db.Joins("JOIN comment_votes ON comments.id = comment_votes.comment_id").Where("comments.user_id IS NOT NULL AND comment_votes.upvote = ? AND comment_votes.user_id = ?", upvote, currentUser.ID).Order("comment_votes.updated_at desc").Preload("User").Preload("Post").Find(&comments)
+	if res.Error != nil {
+		return nil, res.Error
+	}
+	mcomments := indicateIfEachCommentIsUpvotedByCurrentUser(db, comments, currentUser.ID)
+
+	for i, mcomment := range mcomments {
+		// ===
+		topicOfThisComment, err := topics.GetByName(db, mcomment.Post.TopicName, currentUser.ID)
+		if err != nil {
+			return nil, err
+		}
+		mcomments[i].Topic = topicOfThisComment
+		// ===
+	}
+
+	return mcomments, nil
 }

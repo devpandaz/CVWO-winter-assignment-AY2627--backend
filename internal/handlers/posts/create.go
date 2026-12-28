@@ -44,7 +44,7 @@ func HandleCreate(w http.ResponseWriter, r *http.Request) {
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
-	newPostRecord, err := posts.CreatePost(db, requestedTopic, currentUserID, payload)
+	newPostRecord, err := posts.Create(db, requestedTopic, currentUserID, payload)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

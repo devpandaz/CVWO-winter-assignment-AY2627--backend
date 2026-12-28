@@ -45,7 +45,7 @@ func HandleUpvote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := posts.UpvotePost(db, requestedPost, currentUserID)
+	err := posts.Upvote(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(err.Error())
 		render.Render(w, r, api.ErrInternalServer)

@@ -5,7 +5,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 )
 
-func DeletePost(db *database.Database, post *models.RetrievedPost) error {
+func Delete(db *database.Database, post *models.RetrievedPost) error {
 
 	// Like in Reddit, deleting a post blanks out the author's username and post content
 	// res := db.Delete(post.Post)

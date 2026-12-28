@@ -1,4 +1,4 @@
-package topics
+package topic_moderators
 
 import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/api/payloads"
@@ -6,7 +6,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 )
 
-func EditModerator(db *database.Database, topic *models.RetrievedTopic, payload *payloads.EditModeratorRequest) error {
+func Edit(db *database.Database, topic *models.RetrievedTopic, payload *payloads.EditModeratorRequest) error {
 
 	var topicModeratorRecord models.TopicModerator
 	res := db.Where("topic_name = ? AND user_id = ?", topic.Name, payload.UID).First(&topicModeratorRecord)
