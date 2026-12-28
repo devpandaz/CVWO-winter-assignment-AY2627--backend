@@ -44,5 +44,5 @@ func main() { // application binary to run database operations, like migrations
 		return
 	}
 
-	seed(db)
+	// seed(db)
 }

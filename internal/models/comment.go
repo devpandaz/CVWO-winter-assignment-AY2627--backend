@@ -19,14 +19,15 @@ type Comment struct {
 	// deleting a user will still preserve its comments, at frontend we show [deleted]
 
 	PostID uint `json:"postID"`
+	Post   Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"post"` // belongs-to Post
+
+	CommentVotes []CommentVote `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 }
 
 type CommentVote struct {
 	UserID uint `gorm:"primaryKey"`
-	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
 
-	CommentID uint    `gorm:"primaryKey"`
-	Comment   Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"comment"` // belongs-to Comment
+	CommentID uint `gorm:"primaryKey"`
 
 	Upvote bool
 
@@ -37,6 +38,7 @@ type CommentVote struct {
 // includes computed fields beside Comment model fields
 type RetrievedComment struct {
 	*Comment
+	Topic                *RetrievedTopic     `json:"topic"`
 	UpvotedByCurrentUser *bool               `json:"upvotedByCurrentUser"` // true for up, false for down, or nil for neither (didnt vote)
 	Replies              []*RetrievedComment `json:"replies"`
 }

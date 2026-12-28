@@ -21,13 +21,12 @@ func GetByUsername(db *database.Database, username string, currentUserID uint) (
 	}
 
 	if requestedUser.ID == currentUserID {
-		// current user is requesting own profile, include everything (for now)
-		// hide password hash, preload everything (for now)
-		res = db.Omit("Password").Preload("Posts").Preload("Comments").Preload("ModeratingTopics").Preload("FollowedTopics").First(&requestedUser, currentUserID)
+		// current user is requesting own profile
+		// include username and email only
+		res = db.Select("Name", "Email").First(&requestedUser, currentUserID)
 	} else {
-		// current user is requesting public profile of other user, include username, posts, and comments only
-		// only name, post and comments
-		res = db.Select("Name").Preload("Posts").Preload("Comments").First(&requestedUser, requestedUser.ID)
+		// current user is requesting public profile of other user, include username only
+		res = db.Select("Name").First(&requestedUser, requestedUser.ID)
 	}
 
 	return &requestedUser, res.Error

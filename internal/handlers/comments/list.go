@@ -24,20 +24,6 @@ const (
 	ErrRetrieveComments = "Failed to retrieve comments in %s"
 )
 
-func NewCommentResponse(comment *models.RetrievedComment) *payloads.CommentResponse {
-	resp := &payloads.CommentResponse{RetrievedComment: comment}
-
-	return resp
-}
-
-func NewCommentListResponse(comments []*models.RetrievedComment) []render.Renderer {
-	list := []render.Renderer{}
-	for _, comment := range comments {
-		list = append(list, NewCommentResponse(comment))
-	}
-	return list
-}
-
 func HandleList(w http.ResponseWriter, r *http.Request) {
 
 	// requestedTopic set by the TopicCtx middleware
@@ -54,13 +40,13 @@ func HandleList(w http.ResponseWriter, r *http.Request) {
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
-	commentsCount, comments, err := comments.List(db, requestedPost, currentUserID)
+	commentsCount, comments, err := comments.ListByPost(db, requestedPost, currentUserID)
 	if err != nil {
 		slog.Error(fmt.Sprintf(ErrRetrieveComments+"%s", ListComments, err.Error()))
 		render.Render(w, r, api.ErrRetrieveResource)
 		return
 	}
-	if err := render.Render(w, r, &payloads.ListCommentsResponse{Count: commentsCount, Comments: NewCommentListResponse(comments)}); err != nil {
+	if err := render.Render(w, r, &payloads.ListCommentsResponse{Count: commentsCount, Comments: common.NewCommentListResponse(comments)}); err != nil {
 		render.Render(w, r, api.ErrRender(err))
 		return
 	}

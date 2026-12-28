@@ -14,18 +14,18 @@ type Post struct {
 	Upvotes int    `gorm:"default:0;" json:"upvotes"`
 
 	TopicName string `json:"topicName"`
-	UserID    *uint  `json:"userID"`                                                    // nullable, as we show [deleted] for deleted INDIVIDUAL post
-	User      User   `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
+	Topic     Topic  `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"topic"` // belongs-to Topic
+	UserID    *uint  `json:"userID"`                                                     // nullable, as we show [deleted] for deleted INDIVIDUAL post
+	User      User   `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"user"` // belongs-to User
 
-	Comments []Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	Comments  []Comment  `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
+	PostVotes []PostVote `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 }
 
 type PostVote struct {
 	UserID uint `gorm:"primaryKey"`
-	User   User `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"user"` // belongs-to User
 
 	PostID uint `gorm:"primaryKey"`
-	Post   Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"post"` // belongs-to Post
 
 	Upvote bool
 
@@ -36,5 +36,6 @@ type PostVote struct {
 // includes computed fields beside Post model fields
 type RetrievedPost struct {
 	*Post
-	UpvotedByCurrentUser *bool `json:"upvotedByCurrentUser"` // true for up, false for down, or nil for neither (didnt vote)
+	Topic                *RetrievedTopic `json:"topic"`
+	UpvotedByCurrentUser *bool           `json:"upvotedByCurrentUser"` // true for up, false for down, or nil for neither (didnt vote)
 }

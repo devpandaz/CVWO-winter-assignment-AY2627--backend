@@ -9,7 +9,7 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/moderators"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/posts"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/topics"
-	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/users"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/user"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/jwtauth/v5"
 	"github.com/joho/godotenv"
@@ -80,7 +80,7 @@ func SetUpRoutes(r chi.Router) {
 							r.Get("/", comments.HandleList)
 							r.Post("/new", comments.HandleCreate)
 							r.Route("/{commentID}", func(r chi.Router) {
-								r.Use(CommentCtx) // Load the *Post on the request context
+								r.Use(CommentCtx) // Load the *Comment on the request context
 								r.Post("/edit", comments.HandleEdit)
 								r.Post("/delete", comments.HandleDelete)
 								r.Post("/upvote", comments.HandleUpvote)
@@ -91,16 +91,18 @@ func SetUpRoutes(r chi.Router) {
 						})
 					})
 				})
-				// r.Put("/", UpdateTopic)    // PUT /topics/123
-				// r.Delete("/", DeleteTopic) // DELETE /topics/123
 			})
 		})
 
 		r.Route("/user", func(r chi.Router) {
 			r.Route("/{userName}", func(r chi.Router) {
-				r.Use(UserCtx)              // Load the *User on the request context
-				r.Get("/", users.HandleGet) // GET /user/:username
+				r.Use(UserCtx) // Load the *User on the request context
+				r.Get("/", user.HandleGet)
+				r.Get("/posts", user.HandleListPosts)
+				r.Get("/comments", user.HandleListComments)
+				r.Get("/upvoted-posts", user.HandleListUpvotedPosts)
 			})
+			// r.Post("/change-username", users.HandleGet)
 		})
 
 		r.Post("/auth/change-password", auth.HandleChangePassword)
