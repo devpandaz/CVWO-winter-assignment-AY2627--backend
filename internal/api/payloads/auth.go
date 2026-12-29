@@ -20,7 +20,7 @@ func validateUsername(username string) error {
 		return fmt.Errorf("Username must have length 3 - 20 (inclusive), got %v", l)
 	}
 	if matched, err := regexp.Match("^[a-zA-Z0-9_-]+$", []byte(username)); !matched || err != nil {
-		return errors.New("Topic.Name: Only letters, numbers, hyphens and underscore are allowed")
+		return errors.New("Username: Only letters, numbers, hyphens and underscore are allowed")
 	}
 	return nil
 }
@@ -52,7 +52,7 @@ func (a *SignUpRequest) Bind(r *http.Request) error {
 	a.Email = strings.TrimSpace(a.Email)
 	_, err = mail.ParseAddress(a.Email)
 	if err != nil {
-		return errors.New("invalid email")
+		return errors.New("Invalid email")
 	}
 
 	// now validate password
@@ -151,5 +151,30 @@ func (a *ChangePasswordRequest) Bind(r *http.Request) error {
 		return fmt.Errorf("New password cannot be same as old password")
 	}
 
+	return nil
+}
+
+type ChangeUsernameRequest struct {
+	NewUsername string `json:"newUsername"`
+}
+
+func (a *ChangeUsernameRequest) Bind(r *http.Request) error {
+
+	// now validate new username
+	a.NewUsername = strings.TrimSpace(a.NewUsername)
+	err := validateUsername(a.NewUsername)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+type ChangeUsernameResponse struct {
+	NewUsername string `json:"newUsername"`
+}
+
+func (rd *ChangeUsernameResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }

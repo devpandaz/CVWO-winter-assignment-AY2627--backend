@@ -106,9 +106,9 @@ func SetUpRoutes(r chi.Router) {
 				r.Get("/downvoted-comments", user.HandleListDownvotedComments)
 				r.Get("/moderating-topics", user.HandleListModeratingTopics)
 			})
-			// r.Post("/change-username", users.HandleGet)
 		})
 
 		r.Post("/auth/change-password", auth.HandleChangePassword) // for change password AFTER user is authenticated
+		r.Post("/auth/change-username", auth.HandleChangeUsername) // for change password AFTER user is authenticated
 	})
 }

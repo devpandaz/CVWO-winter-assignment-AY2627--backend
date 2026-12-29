@@ -5,6 +5,8 @@ import (
 	"log"
 	"net/http"
 
+	"os"
+
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/router"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/utils"
 	"github.com/joho/godotenv"
@@ -19,9 +21,12 @@ func main() {
 	r := router.Setup()
 
 	if utils.GetIsProd() {
-		fmt.Println("Listening on port 10000 (Render web services default port)")
-		log.Fatalln(http.ListenAndServe(":10000", r))
+		// production, on Render
+		// https://render.com/docs/web-services#port-binding
+		fmt.Println("Listening on port", os.Getenv("PORT"))
+		log.Fatalln(http.ListenAndServe(":"+os.Getenv("PORT"), r))
 	} else {
+		// local development
 		fmt.Println("Listening on port 8000 at http://localhost:8000!")
 		log.Fatalln(http.ListenAndServe("localhost:8000", r))
 	}
