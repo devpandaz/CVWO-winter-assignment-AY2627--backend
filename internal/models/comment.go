@@ -12,7 +12,7 @@ type Comment struct {
 	Body    string `json:"body"`
 	Upvotes int    `gorm:"default:0;" json:"upvotes"`
 
-	Pinned bool `gorm:"default:false;"`
+	// Pinned bool `gorm:"default:false;"`
 
 	UserID *uint `json:"userID"`                                                     // nullable, as we show [deleted] for deleted INDIVIDUAL post
 	User   User  `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"user"` // belongs-to User

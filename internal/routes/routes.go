@@ -109,6 +109,6 @@ func SetUpRoutes(r chi.Router) {
 			// r.Post("/change-username", users.HandleGet)
 		})
 
-		r.Post("/auth/change-password", auth.HandleChangePassword)
+		r.Post("/auth/change-password", auth.HandleChangePassword) // for change password AFTER user is authenticated
 	})
 }
