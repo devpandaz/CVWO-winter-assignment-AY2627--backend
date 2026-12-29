@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/router"
+	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/utils"
 	"github.com/joho/godotenv"
 )
 
@@ -19,5 +20,9 @@ func main() {
 
 	fmt.Println("Listening on port 8000 at http://localhost:8000!")
 
-	log.Fatalln(http.ListenAndServe("localhost:8000", r))
+	if utils.GetIsProd() {
+		log.Fatalln(http.ListenAndServe(":8000", r))
+	} else {
+		log.Fatalln(http.ListenAndServe("localhost:8000", r))
+	}
 }

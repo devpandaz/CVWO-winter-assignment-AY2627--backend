@@ -13,3 +13,5 @@ todos
 # Misc
 cmd/test
 cmd/test2
+
+*.exe
