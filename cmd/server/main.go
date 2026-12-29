@@ -18,11 +18,11 @@ func main() {
 
 	r := router.Setup()
 
-	fmt.Println("Listening on port 8000 at http://localhost:8000!")
-
 	if utils.GetIsProd() {
-		log.Fatalln(http.ListenAndServe(":8000", r))
+		fmt.Println("Listening on port 10000 (Render web services default port)")
+		log.Fatalln(http.ListenAndServe(":10000", r))
 	} else {
+		fmt.Println("Listening on port 8000 at http://localhost:8000!")
 		log.Fatalln(http.ListenAndServe("localhost:8000", r))
 	}
 }

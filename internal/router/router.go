@@ -26,7 +26,7 @@ func Setup() chi.Router {
 	// Basic CORS
 	// for more ideas, see: https://developer.github.com/v3/#cross-origin-resource-sharing
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins: []string{"http://localhost:5173"}, // Use this to allow specific origin hosts
+		AllowedOrigins: []string{"http://localhost:5173", "https://cvwo-winter-assignment-2027.vercel.app"}, // Use this to allow specific origin hosts
 		// AllowedOrigins:   []string{"https://*", "http://*"},
 		// AllowOriginFunc:  func(r *http.Request, origin string) bool { return true },
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
