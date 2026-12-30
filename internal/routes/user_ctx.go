@@ -13,7 +13,6 @@ import (
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/handlers/common"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/jwtauth/v5"
 	"github.com/go-chi/render"
 )
 
@@ -33,13 +32,8 @@ func UserCtx(next http.Handler) http.Handler {
 		var requestedUser *models.User
 		var err error
 
-		_, claims, _ := jwtauth.FromContext(r.Context())
-		currentUserID := uint(claims["uid"].(float64))
-
 		if userName := chi.URLParam(r, "userName"); userName != "" {
-			// we pass currentUserID to determine if requestedUser is current user itself,
-			// or current user is requesting public profile of other user
-			requestedUser, err = users.GetByUsername(db, userName, currentUserID)
+			requestedUser, err = users.GetByUsername(db, userName)
 		} else {
 			render.Render(w, r, api.ErrResourceNotFound)
 			return

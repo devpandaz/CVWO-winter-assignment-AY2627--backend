@@ -11,9 +11,10 @@ type User struct {
 	CreatedAt time.Time
 	UpdatedAt time.Time
 
-	Name             string    `json:"name" gorm:"uniqueIndex"` // username, changeable if unique
-	Email            string    `json:"email" gorm:"unique"`
-	Password         string    // hash
+	Name     string `json:"name" gorm:"uniqueIndex"` // username, changeable if unique
+	Email    string `json:"email" gorm:"unique"`
+	Password string // hash
+
 	Posts            []Post    `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"` // deleting a user will still preserve its posts, at frontend we show [deleted]
 	Comments         []Comment `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"` // deleting a user will still preserve its comments, at frontend we show [deleted]
 	ModeratingTopics []Topic   `gorm:"many2many:topic_moderators;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`

@@ -24,16 +24,16 @@ func (a *TopicRequest) Bind(r *http.Request) error {
 	// a.Topic is nil if no Topic fields are sent in the request. Return an
 	// error to avoid a nil pointer dereference.
 	if a.Topic == nil {
-		return errors.New("missing ALL required Topic fields")
+		return errors.New("Missing ALL required Topic fields")
 	}
 	if a.Topic.Name == "" {
-		return errors.New("missing required Topic field: name")
+		return errors.New("Missing required Topic field: Name")
 	}
 	if a.Topic.DisplayName == "" {
-		return errors.New("missing required Topic field: displayName")
+		return errors.New("Missing required Topic field: Display Name")
 	}
 	if a.Topic.Description == "" {
-		return errors.New("missing required Topic field: description")
+		return errors.New("Missing required Topic field: Description")
 	}
 
 	// ATP, all required fields are present
@@ -41,23 +41,23 @@ func (a *TopicRequest) Bind(r *http.Request) error {
 	// now validate Topic.Name
 	a.Topic.Name = strings.TrimSpace(a.Topic.Name)
 	if l := len(a.Topic.Name); l == 0 || l > 25 {
-		return fmt.Errorf("Topic.Name must have 0 < length <= 25, got %v", l)
+		return fmt.Errorf("Topic Name must have 0 < length <= 25, got %v", l)
 	}
 
 	if matched, _ := regexp.Match("^[a-zA-Z0-9_]+$", []byte(a.Topic.Name)); !matched {
-		return errors.New("Topic.Name: Only letters, numbers and underscore are allowed")
+		return errors.New("Topic Name: Only letters, numbers and underscore are allowed")
 	}
 
 	// now validate Topic.DisplayName
 	a.Topic.DisplayName = strings.TrimSpace(a.Topic.DisplayName)
 	if l := len(a.Topic.DisplayName); l == 0 || l > 100 {
-		return fmt.Errorf("Topic.DisplayName must have 0 < length <= 100, got %v", l)
+		return fmt.Errorf("Topic DisplayName must have 0 < length <= 100, got %v", l)
 	}
 
 	// now validate Topic.Description
 	a.Topic.Description = strings.TrimSpace(a.Topic.Description)
 	if l := len(a.Topic.Description); l == 0 || l > 500 {
-		return fmt.Errorf("Topic.Description must have 0 < length <= 500, got %v", l)
+		return fmt.Errorf("Topic Description must have 0 < length <= 500, got %v", l)
 	}
 
 	return nil

@@ -49,7 +49,7 @@ func HandleChangeUsername(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = users.GetByUsername(db, payload.NewUsername, currentUserID)
+	_, err = users.GetByUsername(db, payload.NewUsername)
 	if err == nil {
 		render.Render(w, r, api.ErrInvalidRequest(ChangeUsername, fmt.Errorf("New username is already taken. ")))
 		return

@@ -42,8 +42,14 @@ func HandleCreate(w http.ResponseWriter, r *http.Request) {
 
 	topic, err := topics.Create(db, payload.Topic, currentUserID)
 	if err != nil {
-		render.Render(w, r, api.ErrCreateResource(CreateTopic, fmt.Errorf("%w", err)))
-		return
+		if _, ok := err.(topics.TopicNameAlreadyExistErr); ok {
+			render.Render(w, r, api.ErrInvalidRequest(CreateTopic, fmt.Errorf("%w", err)))
+			return
+		} else {
+			slog.Error(fmt.Errorf(common.ErrRetrieveDatabase+": %w", CreateTopic, err).Error())
+			render.Render(w, r, api.ErrInternalServer)
+			return
+		}
 	}
 
 	render.Status(r, http.StatusCreated)
