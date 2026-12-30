@@ -50,7 +50,7 @@ func HandleDelete(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		} else {
-			render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteComment+": current user is not owner of comment, cannot delete comment", DeleteComment)))
+			render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteComment+": current user is not owner of comment, and is not moderator, cannot delete comment", DeleteComment)))
 			return
 		}
 

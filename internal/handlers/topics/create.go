@@ -40,16 +40,18 @@ func HandleCreate(w http.ResponseWriter, r *http.Request) {
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
 
+	_, err := topics.GetByName(db, payload.Name, currentUserID)
+	if err == nil {
+		// existing topic with same name already found
+		render.Render(w, r, api.ErrInvalidRequest(CreateTopic, fmt.Errorf("Topic name is already taken")))
+		return
+	}
+
 	topic, err := topics.Create(db, payload.Topic, currentUserID)
 	if err != nil {
-		if _, ok := err.(topics.TopicNameAlreadyExistErr); ok {
-			render.Render(w, r, api.ErrInvalidRequest(CreateTopic, fmt.Errorf("%w", err)))
-			return
-		} else {
-			slog.Error(fmt.Errorf(common.ErrRetrieveDatabase+": %w", CreateTopic, err).Error())
-			render.Render(w, r, api.ErrInternalServer)
-			return
-		}
+		slog.Error(fmt.Errorf(ErrCreateTopic+": %w", CreateTopic, err).Error())
+		render.Render(w, r, api.ErrInternalServer)
+		return
 	}
 
 	render.Status(r, http.StatusCreated)

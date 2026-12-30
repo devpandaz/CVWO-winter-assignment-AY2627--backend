@@ -1,8 +1,6 @@
 package topics
 
 import (
-	"fmt"
-
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/database"
 	"github.com/devpandaz/CVWO-winter-assignment-2027/internal/models"
 	"gorm.io/gorm"
@@ -10,16 +8,12 @@ import (
 
 type TopicNameAlreadyExistErr string
 
-func (t TopicNameAlreadyExistErr) Error() string {
-	return fmt.Sprintf("Topic Name '%s' is already taken. ", string(t))
-}
-
 func Create(db *database.Database, topic *models.Topic, creatorUID uint) (*models.Topic, error) {
 
 	err := db.Transaction(func(tx *gorm.DB) error {
 		result := tx.Create(topic)
 		if result.Error != nil {
-			return TopicNameAlreadyExistErr(topic.Name)
+			return result.Error
 		}
 
 		var everythingPermission models.Permission

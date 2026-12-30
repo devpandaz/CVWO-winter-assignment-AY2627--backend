@@ -33,7 +33,7 @@ func HandleDelete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !(len(requestedTopic.ModerationsByCurrentUser) == 1 && (requestedTopic.ModerationsByCurrentUser)[0].Name == "Everything") {
-		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteTopic+": user does not have 'Everything' permission, cannot delete moderator", DeleteTopic)))
+		render.Render(w, r, api.ErrUnauthorized(fmt.Errorf(ErrDeleteTopic+": user does not have 'Everything' permission, cannot delete topic", DeleteTopic)))
 		return
 	}
 
