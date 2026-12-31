@@ -178,3 +178,18 @@ func (rd *ChangeUsernameResponse) Render(w http.ResponseWriter, r *http.Request)
 	// Pre-processing before a response is marshalled and sent across the wire
 	return nil
 }
+
+type DeleteAccountRequest struct {
+	Password string `json:"password"`
+}
+
+func (a *DeleteAccountRequest) Bind(r *http.Request) error {
+
+	// now validate password
+	err := validatePassword(a.Password)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
