@@ -13,14 +13,14 @@ type TopicModerator struct {
 
 	Permissions []Permission `gorm:"many2many:topic_moderator__permissions;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"permissions"`
 
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	CreatedAt time.Time `json:"createdAt" gorm:"not null;"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"not null;"`
 }
 
 type Permission struct {
 	ID          uint   `gorm:"primarykey" json:"id"`
-	Name        string `gorm:"uniqueIndex" json:"name"`
-	Description string `json:"description"`
+	Name        string `gorm:"uniqueIndex; not null" json:"name"`
+	Description string `json:"description" gorm:"not null;"`
 }
 
 type TopicModerator_Permission struct {

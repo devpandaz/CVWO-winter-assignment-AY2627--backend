@@ -1,10 +1,12 @@
-# CVWO Assignment Sample Golang App
+# CVWO Winter Assignment AY26/27: Gossip with Go (GwG)
 
-This sample Golang app is provided to help you experiment and practice web development fundamentals.
-It shows how certain functionality can be implemented.
-However, do note that this is **far from a model example**.
-After all, we want to see how you maximise your learning in web development
-and good software development practices.
+Name: Yeo Xian Hui
+
+NUS SOC CS Y1S1 (as of when attempting this assignment)
+
+**This is the backend of the web forum written in Go.**
+
+Click for the [frontend repo](https://github.com/devpandaz/CVWO-winter-assignment-AY2627--frontend).
 
 ## Getting Started
 
@@ -12,43 +14,180 @@ and good software development practices.
 
 Download and install Go by following the instructions [here](https://go.dev/doc/install).
 
+### Creating a PostgreSQL database
+This app requires a PostgreSQL database, and an extension called [ltree](https://www.postgresql.org/docs/current/ltree.html) to store hierarchical tree-like data type, in this case post comments. 
+
+1. Create an empty database and stand by with its connection string. 
+    
+    E.g.: `postgres://YourUserName:YourPassword@YourHostname:5432/YourDatabaseName`
+
+2. Using tools like [psql](https://www.postgresql.org/docs/current/app-psql.html), connect to the database and run: 
+    ```
+    CREATE EXTENSION ltree;
+    ```
+
 ### Running the app
 1. [Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo#forking-a-repository) this repo.
 2. [Clone](https://docs.github.com/en/get-started/quickstart/fork-a-repo#cloning-your-forked-repository) **your** forked repo.
 3. Open your terminal and navigate to the directory containing your cloned project.
-4. Run `go run cmd/server/main.go` and head over to http://localhost:8000/users to view the response.
+4. Create a new file `.env` and populate the following environment variables:
+    ```
+    DSN=[connection string for the newly-created database]
+    ACCESS_TOKEN_SECRET=[JWT sign key for access token]
+    REFRESH_TOKEN_SECRET=[JWT sign key for refresh token]
+    ```
+
+    > `Access token` is the JWT issued by backend and stored in-memory (state) in frontend to make authenticated requests to the backend. 
+    > 
+    > `Refresh token` is the JWT issued by the backend and stored in users' browser cookies to refresh the in-memory (state) access token. 
+    > 
+    > Idea from: 
+    > - https://www.freecodecamp.org/news/how-to-build-a-secure-authentication-system-with-jwt-and-refresh-tokens/
+    > - https://mannharleen.github.io/2020-04-10-handling-jwt-securely-part-2/
+
+5. Run `go run cmd/database/` to run database migrations. 
+6. Run `go run cmd/server/` to start the backend server at http://localhost:8000. 
+7. Paste http://localhost:8000 as the value for the environment variable `VITE_API_BASE_URL` in the `.env` file at the frontend. 
+8. Start using the website. 
+
+## Database Schema
+
+> "Decide who may edit or delete topics, and state your choice in your README."
+
+As can be seen below, I decided to be like Reddit and implement moderators with permissions. 
+
+A moderator with `Config` permission can edit a topic, and a **full** (`Everything`) moderator can delete a topic. 
+
+See [`permissions` table schema](#permissions). 
+
+### Entity Relation Diagram (ERD)
+- [SVG](./ERD/erd.svg)
+- [PNG](./ERD/erd.png)
+
+### comment_votes
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| user_id | bigint | no | PK, FK | users.id |
+| comment_id | bigint | no | PK, FK | comments.id |
+| upvote | boolean | no |  |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+
+### comments
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | PK |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+| path | ltree | no |  |  |
+| body | text | no |  |  |
+| upvotes | bigint | no |  |  |
+| user_id | bigint | yes | FK | users.id |
+| post_id | bigint | no | FK | posts.id |
+
+### permissions
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | PK |  |
+| name | text | no |  |  |
+| description | text | no |  |  |
+
+#### Reference: List of permissions of topic moderators
+|       Name       |                                  Description|
+| --- | --- |
+| Everything       | Full access including the ability to manage moderator access and permissions.|
+| Config           | Manage topic look and feel.|
+| Posts & Comments | Take action on content.|
+
+### post_votes
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| user_id | bigint | no | PK, FK | users.id |
+| post_id | bigint | no | PK, FK | posts.id |
+| upvote | boolean | no |  |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+
+### posts
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | PK |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+| title | text | no |  |  |
+| body | text | no |  |  |
+| upvotes | bigint | no |  |  |
+| topic_name | text | no | FK | topics.name |
+| user_id | bigint | yes | FK | users.id |
+
+### refresh_tokens
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | PK |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+| user_id | bigint | no | FK | users.id |
+| token_hash | text | no | unique |  |
+| jti | text | no |  |  |
+| expires_at | timestamp with time zone | no |  |  |
+| revoked_at | timestamp with time zone | yes |  |  |
+| replaced_by | text | yes |  |  |
+| ip | text | no |  |  |
+| user_agent | text | no |  |  |
+
+### topic_moderator__permissions
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| topic_moderator_topic_name | text | no | PK, FK | topic_moderators.topic_name |
+| topic_moderator_user_id | bigint | no | PK, FK | topic_moderators.user_id |
+| permission_id | bigint | no | PK, FK | permissions.id |
+
+### topic_moderators
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| topic_name | text | no | PK, FK | topics.name |
+| user_id | bigint | no | PK, FK | users.id |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+
+### topics
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| name | text | no | PK |  |
+| display_name | text | no |  |  |
+| description | text | no |  |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+
+### users
+
+| Column | Type | Nullable | Key | References |
+| --- | --- | --- | --- | --- |
+| id | bigint | no | PK |  |
+| created_at | timestamp with time zone | no |  |  |
+| updated_at | timestamp with time zone | no |  |  |
+| name | text | no |  |  |
+| email | text | no | unique |  |
+| password | text | no |  |  |
 
 
-### Navigating the code
-This is the main file structure. Note that this is simply *one of* various paradigms to organise your code, and is just a bare starting point.
-```
-.
-├── cmd
-│   ├── server
-├── internal
-│   ├── api         # Encapsulates types and utilities related to the API
-│   ├── dataacess   # Data Access layer accesses data from the database
-│   ├── database    # Encapsulates the types and utilities related to the database
-│   ├── handlers    # Handler functions to respond to requests
-│   ├── models      # Definitions of objects used in the application
-│   ├── router      # Encapsulates types and utilities related to the router
-│   ├── routes      # Defines routes that are used in the application
-├── README.md
-├── go.mod
-└── go.sum
-```
+## Technologies
 
-Main directories/files to note:
-* `cmd` contains the main entry point for the application
-* `internal` holds most of the functional code for your project that is specific to the core logic of your application
-* `README.md` is a form of documentation about the project. It is what you are reading right now.
-* `go.mod` contains important metadata, for example, the dependencies in the project. See [here](https://go.dev/ref/mod) for more information
-* `go.sum` See [here](https://go.dev/ref/mod) for more information
+* [go-chi](https://github.com/go-chi/chi) as a web framework.
+* [PostgreSQL](https://www.postgresql.org/) for RDBMS, and production database hosted on [Neon](https://neon.com/). 
+* [GORM](https://gorm.io/) as ORM library. 
 
-Try changing some source code and see how the app changes.
+## Deployment
+This Golang backend is hosted on [Render](https://render.com/). 
 
-## Next Steps
-
-* This project uses [go-chi](https://github.com/go-chi/chi) as a web framework. Feel free to explore other web frameworks such as [gin-gonic](https://github.com/gin-gonic/gin). Compare their pros and cons and use whatever that best justifies the trade-offs.
-* Read up more on the [MVC framework](https://developer.mozilla.org/en-US/docs/Glossary/MVC) which this code is designed upon.
-* Sometimes, code formatting can get messy and opiniated. Do see how you can incoporate [linters](https://github.com/golangci/golangci-lint) to format your code.
+## Use of AI
+**No** AI was used throughout the whole assignment, except Google AI Overview during general Google Searches. 

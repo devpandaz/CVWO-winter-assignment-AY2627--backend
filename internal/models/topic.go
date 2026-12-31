@@ -7,11 +7,11 @@ import (
 type Topic struct {
 	Name string `gorm:"primarykey" json:"name"` // like Reddit, only letters,numbers,underscores, unchangable once created. Can only change DisplayName
 
-	DisplayName string `json:"displayName"`
-	Description string `json:"description"`
+	DisplayName string `json:"displayName" gorm:"not null;"`
+	Description string `json:"description" gorm:"not null;"`
 
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	CreatedAt time.Time `json:"createdAt" gorm:"not null;"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"not null;"`
 
 	Moderators []User `gorm:"many2many:topic_moderators;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"moderators"`
 

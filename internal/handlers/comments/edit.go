@@ -29,6 +29,10 @@ func HandleEdit(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 	// requestedPost := r.Context().Value("requestedPost").(*models.RetrievedPost)
 	requestedComment := r.Context().Value("requestedComment").(*models.RetrievedComment)
+	if requestedComment.UserID == nil {
+		// post is already deleted
+		render.Render(w, r, api.ErrInvalidRequest(EditComment, fmt.Errorf("Comment has already been deleted.")))
+	}
 
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))

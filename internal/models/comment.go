@@ -3,14 +3,14 @@ package models
 import "time"
 
 type Comment struct {
-	ID        uint `gorm:"primarykey"`
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID        uint      `gorm:"primarykey"`
+	CreatedAt time.Time `gorm:"not null;"`
+	UpdatedAt time.Time `gorm:"not null;"`
 
-	Path string `json:"path" gorm:"type:ltree;"`
+	Path string `json:"path" gorm:"type:ltree; not null"`
 
-	Body    string `json:"body"`
-	Upvotes int    `gorm:"default:0;" json:"upvotes"`
+	Body    string `json:"body" gorm:"not null;"`
+	Upvotes int    `gorm:"default:0; not null" json:"upvotes"`
 
 	// Pinned bool `gorm:"default:false;"`
 
@@ -18,7 +18,7 @@ type Comment struct {
 	User   User  `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"user"` // belongs-to User
 	// deleting a user will still preserve its comments, at frontend we show [deleted]
 
-	PostID uint `json:"postID"`
+	PostID uint `json:"postID" gorm:"not null;"`
 	Post   Post `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"post"` // belongs-to Post
 
 	CommentVotes []CommentVote `gorm:"constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
@@ -29,10 +29,10 @@ type CommentVote struct {
 
 	CommentID uint `gorm:"primaryKey"`
 
-	Upvote bool
+	Upvote bool `gorm:"not null;"`
 
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	CreatedAt time.Time `json:"createdAt" gorm:"not null;"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"not null;"`
 }
 
 // includes computed fields beside Comment model fields

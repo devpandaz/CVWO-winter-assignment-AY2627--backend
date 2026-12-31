@@ -28,6 +28,10 @@ func HandleEdit(w http.ResponseWriter, r *http.Request) {
 	// requestedTopic set by the TopicCtx middleware
 	// requestedTopic := r.Context().Value("requestedTopic").(*models.RetrievedTopic)
 	requestedPost := r.Context().Value("requestedPost").(*models.RetrievedPost)
+	if requestedPost.UserID == nil {
+		// post is already deleted
+		render.Render(w, r, api.ErrInvalidRequest(EditPost, fmt.Errorf("Post has already been deleted.")))
+	}
 
 	_, claims, _ := jwtauth.FromContext(r.Context())
 	currentUserID := uint(claims["uid"].(float64))
