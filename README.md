@@ -225,4 +225,6 @@ This Golang backend is hosted on [Render](https://render.com/).
 
 ## Use of AI
 
-**No** AI was used throughout the whole assignment, except Google AI Overview during general Google Searches.
+**No** AI was used throughout the whole assignment, except:
+- Google AI Overview during general Google Searches
+- To generate human-like mock Topic, Posts and Comments for data seeding
